@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>잿빛 던전 프로토타입</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0a12;--ink:#f3ead8;--dim:#b8aec4;--acc:#ffb347;--pan:#1d1626;--line:#3a2f48}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font:16px/1.4 'Do Hyeon',system-ui,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;overflow:hidden;background:#000}
+#cv{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+</style>
+</head>
+<body>
+<style>
+#hud{position:absolute;left:0;right:0;top:0;padding:8px 10px 6px;display:none;flex-direction:column;gap:5px;pointer-events:none;font-size:15px;text-shadow:0 1px 0 #000}
+#hud.on{display:flex}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hp{position:relative;height:14px;background:#2a1a22;border:2px solid #000;outline:1px solid #5a3a48}
+.hp i{position:absolute;inset:0 auto 0 0;background:#e0453a;width:100%}
+.hp b{position:absolute;inset:-3px 0 0;text-align:center;font-weight:400;font-size:13px}
+#tags{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.tg{font-size:13px;padding:0 6px;border:2px solid var(--c);color:var(--c);background:#0d0a12cc}
+.cb{font-size:13px;padding:0 6px;background:var(--acc);color:#1a1020}
+#boss{display:none}
+#boss.on{display:block}
+#boss .hp i{background:#c98bff}
+#ammo{font-size:14px;color:#ffe9b8;letter-spacing:1px}
+.dl{position:absolute;transform:translate(-50%,0);font-size:13px;padding:1px 6px;border:2px solid var(--c);color:var(--c);background:#0d0a12dd;pointer-events:none;white-space:nowrap}
+#sp{position:absolute;right:14px;bottom:16px;width:66px;height:66px;border-radius:50%;border:3px solid #000;outline:2px solid #ffb347;background:conic-gradient(#ffb347 var(--p,100%),#3a2f48 0);display:none;align-items:center;justify-content:center;font-size:14px;color:#1a1020;touch-action:none}
+#sp.on{display:flex}
+#sp span{background:#1d1626;color:var(--ink);width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1.05;text-align:center}
+#toast{position:absolute;left:50%;top:24%;transform:translateX(-50%);width:86%;text-align:center;padding:10px 12px;background:#1d1626ee;border:2px solid var(--acc);display:none;pointer-events:none}
+#toast.on{display:block;animation:pop .25s ease-out}
+#toast b{display:block;font-size:20px;color:var(--acc);font-weight:400}
+#toast small{font-size:14px;color:var(--dim)}
+@keyframes pop{from{transform:translateX(-50%) scale(.8);opacity:0}}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;background:rgba(13,10,18,.9);text-align:center;overflow-y:auto}
+.ov.on{display:flex}
+.ov h1{margin:0;font-size:42px;line-height:1.05;font-weight:400;color:var(--acc);text-shadow:3px 3px 0 #5a1f1a}
+.ov h1 small{display:block;font-size:15px;color:var(--dim);text-shadow:none;margin-top:6px}
+.ov h2{margin:0;font-size:30px;font-weight:400;line-height:1.1}
+.sub{margin:0;color:var(--dim);font-size:15px}
+#tcv{width:216px;height:96px;image-rendering:pixelated;margin:4px 0}
+.weap{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:340px}
+.weap button,.card,.btn{background:var(--pan);border:2px solid var(--line);padding:12px 10px;text-align:center;min-height:44px}
+.weap button b{display:block;font-size:22px;font-weight:400;color:var(--acc)}
+.weap button span{font-size:13px;color:var(--dim)}
+.weap button:active,.card:active,.btn:active{transform:translateY(2px)}
+.how{list-style:none;margin:4px 0 0;padding:0;font-size:14px;color:var(--dim);display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;max-width:340px}
+.how b{color:var(--ink);font-weight:400}
+.cx{font-size:14px;color:#ffe9b8;margin:2px 0 0}
+.pc{font-size:13px;color:#7d7389;margin:0}
+.proto{font-size:13px;color:#7d7389;margin:0}
+#cards{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px}
+.card{display:block;text-align:left;width:100%;position:relative;border-color:var(--c,var(--line))}
+.card .t{display:inline-block;font-size:13px;padding:0 6px;border:2px solid var(--c);color:var(--c);margin-bottom:4px}
+.card b{display:block;font-size:20px;font-weight:400}
+.card p{margin:2px 0 0;font-size:14px;color:var(--dim)}
+.card em{position:absolute;right:8px;top:8px;font-style:normal;font-size:12px;background:var(--acc);color:#1a1020;padding:0 5px}
+.card .own{position:absolute;right:8px;bottom:8px;font-size:12px;color:#ffe9b8}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;width:100%;max-width:340px}
+.stats div{background:var(--pan);border:2px solid var(--line);padding:6px}
+.stats b{display:block;font-size:22px;font-weight:400;color:var(--acc)}
+.stats span{font-size:12px;color:var(--dim)}
+.list{font-size:14px;color:var(--dim);max-width:340px;margin:0}
+.btn{width:100%;max-width:340px;font-size:20px;background:var(--acc);color:#1a1020;border-color:#000}
+</style>
+<div id="wrap"><div id="stage">
+<canvas id="cv" width="180" height="340"></canvas>
+
+<div id="hud">
+  <div class="row"><span id="loc">지하 묘지 1-1</span><span id="time">00:00</span></div>
+  <div class="hp"><i id="hpf"></i><b id="hpt">60 / 60</b></div>
+  <div class="row"><span id="ammo"></span><span id="tags"></span></div>
+  <div id="boss"><div class="hp"><i id="bhf"></i><b id="bht">보스</b></div></div>
+</div>
+<div id="dls"></div>
+<button id="sp" aria-label="특수기"><span id="spl">특수기</span></button>
+<div id="toast"></div>
+
+<div id="ov-title" class="ov on">
+  <h1>잿빛 던전<small>세로 한 손 액션 로그라이크 · 프로토타입</small></h1>
+  <canvas id="tcv" width="54" height="24"></canvas>
+  <p class="sub">무기를 골라 시작하세요</p>
+  <div class="weap">
+    <button data-w="dag"><b>쌍단검</b><span>빠른 근접 연타<br>회피 직후 공격 강화</span></button>
+    <button data-w="gun"><b>리볼버</b><span>자동 조준 6연발<br>6번째 탄 관통 강화</span></button>
+  </div>
+  <ul class="how">
+    <li><b>드래그</b> 이동</li><li><b>공격</b> 자동</li>
+    <li><b>빠르게 튕기기</b> 회피</li><li><b>우하단 버튼</b> 특수기</li>
+  </ul>
+  <p class="cx" id="cxt"></p>
+  <p class="pc">PC: WASD·방향키 이동 · Space 회피 · J 특수기</p>
+</div>
+
+<div id="ov-rew" class="ov">
+  <h2>유물 선택</h2>
+  <p class="sub" id="rsub"></p>
+  <div id="cards"></div>
+</div>
+
+<div id="ov-pause" class="ov">
+  <h2>일시정지</h2>
+  <p class="sub">화면을 탭하면 계속합니다</p>
+</div>
+
+<div id="ov-end" class="ov">
+  <h2 id="etitle">쓰러졌다</h2>
+  <p class="sub" id="esub"></p>
+  <div class="stats"><div><b id="st1">0</b><span>시간</span></div><div><b id="st2">0</b><span>처치</span></div><div><b id="st3">0</b><span>도달</span></div></div>
+  <p class="list" id="erel"></p>
+  <p class="list" id="ecx"></p>
+  <button class="btn" id="again">다시 하기</button>
+</div>
+</div></div>
+
+<script>
+{
+}
+</script>
+</body>
+</html>
