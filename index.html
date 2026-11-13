@@ -154,6 +154,12 @@ const COMBOS=[
  {id:'plague',n:'전염',a:'poison',b:'crit',d:'치명타로 적을 처치하면 그 적의 독 중첩이 주변 적에게 옮겨가요'}
 ];
 
+/* ---------- 도감 저장 ---------- */
+let codex={r:[],c:[],runs:0,wins:0};
+try{const s=JSON.parse(localStorage.getItem('ashdg1')||'null');if(s&&Array.isArray(s.r)&&Array.isArray(s.c))codex=Object.assign(codex,s)}catch(_){}
+function saveCx(){try{localStorage.setItem('ashdg1',JSON.stringify(codex))}catch(_){}}
+function cxText(){$('cxt').textContent=`도감 · 유물 ${codex.r.length}/${RELICS.length} · 조합 ${codex.c.length}/${COMBOS.length} · 클리어 ${codex.wins}회 / ${codex.runs}판`}
+
 
 }
 </script>
