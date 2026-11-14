@@ -160,6 +160,15 @@ try{const s=JSON.parse(localStorage.getItem('ashdg1')||'null');if(s&&Array.isArr
 function saveCx(){try{localStorage.setItem('ashdg1',JSON.stringify(codex))}catch(_){}}
 function cxText(){$('cxt').textContent=`도감 · 유물 ${codex.r.length}/${RELICS.length} · 조합 ${codex.c.length}/${COMBOS.length} · 클리어 ${codex.wins}회 / ${codex.runs}판`}
 
+/* ---------- 스프라이트 ---------- */
+function mk(rows,pal){
+ const W=Math.max(...rows.map(r=>r.length)),H=rows.length;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const w=document.createElement('canvas');w.width=W;w.height=H;const wg=w.getContext('2d');wg.fillStyle='#fff';
+ rows.forEach((r,y)=>{for(let x=0;x<r.length;x++){const ch=r[x];if(ch==='.')continue;g.fillStyle=pal[ch]||'#1a1020';g.fillRect(x,y,1,1);wg.fillRect(x,y,1,1)}});
+ return{c,w,W,H};
+}
+const K='#1a1020';
 
 }
 </script>
