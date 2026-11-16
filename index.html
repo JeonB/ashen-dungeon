@@ -176,6 +176,12 @@ const SP={
  caster:mk(["...kkkkk...","..kPPPPPk..",".kPkBBBkPk.",".kPBeBeBPk.","..kBBBBBk..",".kPPkBkPPk.","kPPPPPPPPPk",".kPPPPPPPk.","..kPk.kPk..","..kk...kk.."],{k:K,P:'#3c5aa6',B:'#e8e0cf',e:'#7fd6ff'}),
  boss:mk(["......kkkkkkkk......","....kkOOOOOOOOkk....","...kOOOOOOOOOOOOk...","..kOOkkkOOOOkkkOOk..","..kOkeeekOOkeeekOk..","..kOkeeekOOkeeekOk..","..kOOkkkOOOOkkkOOk..","..kOOOOOOkkOOOOOOk..","...kOOOOkkkkOOOOk...","...kOkTkTkTkTkOk....","....kOOOOOOOOOOk....","..kkMMkOOOOOOkMMkk..",".kMMMMkkOOOOkkMMMMk.","kMMMMk..kkkk..kMMMMk",".kkkk..........kkkk."],{k:K,O:'#b8a88a',e:'#ff4f2f',T:'#f3ead8',M:'#6b4a3a'})
 };
+const ED={ghoul:{r:5,hp:20,spd:26,dmg:8},bat:{r:4,hp:11,spd:46,dmg:6},caster:{r:5,hp:16,spd:18,dmg:8},boss:{r:11,hp:260,spd:22,dmg:12}};
+
+/* 3x5 픽셀 숫자 */
+const DIG=["111101101101111","010110010010111","111001111100111","111001111001111","101101111001001","111100111001111","111100111101111","111001001001001","111101111101111","111101111001111"];
+function drawNum(n,x,y,c){const s=String(n),w=s.length*4-1;let ox=Math.round(x-w/2);ctx.fillStyle='#000';for(const ch of s){const d=DIG[+ch];for(let i=0;i<15;i++)if(d[i]==='1')ctx.fillRect(ox+(i%3)+1,Math.round(y)+((i/3)|0)+1,1,1);ox+=4}ox=Math.round(x-w/2);ctx.fillStyle=c;for(const ch of s){const d=DIG[+ch];for(let i=0;i<15;i++)if(d[i]==='1')ctx.fillRect(ox+(i%3),Math.round(y)+((i/3)|0),1,1);ox+=4}}
+
 
 }
 </script>
