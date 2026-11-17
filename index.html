@@ -182,6 +182,33 @@ const ED={ghoul:{r:5,hp:20,spd:26,dmg:8},bat:{r:4,hp:11,spd:46,dmg:6},caster:{r:
 const DIG=["111101101101111","010110010010111","111001111100111","111001111001111","101101111001001","111100111001111","111100111101111","111001001001001","111101111101111","111101111001111"];
 function drawNum(n,x,y,c){const s=String(n),w=s.length*4-1;let ox=Math.round(x-w/2);ctx.fillStyle='#000';for(const ch of s){const d=DIG[+ch];for(let i=0;i<15;i++)if(d[i]==='1')ctx.fillRect(ox+(i%3)+1,Math.round(y)+((i/3)|0)+1,1,1);ox+=4}ox=Math.round(x-w/2);ctx.fillStyle=c;for(const ch of s){const d=DIG[+ch];for(let i=0;i<15;i++)if(d[i]==='1')ctx.fillRect(ox+(i%3),Math.round(y)+((i/3)|0),1,1);ox+=4}}
 
+/* ---------- 화면 맞춤 ---------- */
+let floorC=null, floorKey='';
+function fit(){
+ const W=innerWidth,H=innerHeight;
+ LH=Math.max(320,Math.min(400,Math.round(LW*H/W)));
+ SC=Math.min(W/LW,H/LH);
+ cv.width=LW;cv.height=LH;ctx.imageSmoothingEnabled=false;
+ stage.style.width=(LW*SC)+'px';stage.style.height=(LH*SC)+'px';
+ floorC=null;
+}
+addEventListener('resize',fit);
+function rnd(a,b){return a+Math.random()*(b-a)}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function getFloor(){
+ const key=region+':'+LH;
+ if(floorC&&floorKey===key)return floorC;
+ const c=document.createElement('canvas');c.width=LW;c.height=LH;const g=c.getContext('2d');
+ const p=FLOOR[region-1];
+ g.fillStyle='#08060c';g.fillRect(0,0,LW,LH);
+ let seed=region*97;const sr=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ for(let y=RY0;y<LH-10;y+=12)for(let x=8;x<LW-8;x+=12){g.fillStyle=((x+y)/12)%2?p[0]:p[1];g.fillRect(x,y,12,12);if(sr()<0.18){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x+2+((sr()*6)|0),y+3+((sr()*6)|0),3,1)}}
+ const wall=(x,y,w,h)=>{g.fillStyle=p[3];g.fillRect(x,y,w,h);g.fillStyle=p[2];for(let yy=y;yy<y+h;yy+=4){const off=((yy/4)%2)*4;for(let xx=x-off;xx<x+w;xx+=8){g.fillRect(Math.max(x,xx),yy,Math.min(7,x+w-Math.max(x,xx)),3)}}};
+ wall(0,RY0-12,LW,12);wall(0,RY0,8,LH-RY0);wall(LW-8,RY0,8,LH-RY0);wall(0,LH-10,LW,10);
+ g.fillStyle='rgba(0,0,0,.35)';g.fillRect(8,RY0,LW-16,3);
+ floorC=c;floorKey=key;return c;
+}
+
 
 }
 </script>
