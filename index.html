@@ -214,6 +214,33 @@ let st='title', weapon='dag', P=null, E=[], PB=[], EB=[], FX=[], TX=[], CL=[], L
 let region=1, room=1, nextTag=null, owned={}, tagLv={}, comboOn={}, runT=0, kills=0, shake=0, stop=0, hitCount=0, cleared=false, clearT=0, newRel=0, newCmb=0;
 const keys={};
 
+function startRun(w){
+ weapon=w;
+ P={x:LW/2,y:LH-34,r:5,hp:60,mh:60,spd:56,face:1,dodT:0,dodCd:0,dx:0,dy:-1,iT:0,buff:0,shadowN:0,atk:0,mag:6,shot:0,rel:0,spCd:0,spin:0,spinTick:0,ldx:0,ldy:-1};
+ region=1;room=1;nextTag=null;owned={};tagLv={};comboOn={};runT=0;kills=0;newRel=0;newCmb=0;hitCount=0;
+ codex.runs++;saveCx();
+ showOv(null);$('hud').classList.add('on');$('sp').classList.add('on');
+ $('spl').innerHTML=weapon==='dag'?'칼날<br>회오리':'연발<br>사격';
+ st='play';newRoom();
+}
+function newRoom(){
+ E=[];PB=[];EB=[];FX=[];TX=[];CL=[];LN=[];doors=[];$('dls').innerHTML='';cleared=false;
+ P.x=LW/2;P.y=LH-30;
+ const r=region,k=room;
+ if(k===4){addE('boss',LW/2,RY0+46)}
+ else{
+  const n=3+k+2*(r-1);
+  const types=r===1?['ghoul','ghoul','bat']:r===2?['ghoul','bat','caster']:['bat','caster','ghoul','caster'];
+  for(let i=0;i<n;i++)addE(types[(Math.random()*types.length)|0],rnd(20,LW-20),rnd(RY0+14,RY0+14+(LH-RY0)*0.45));
+ }
+ toast(k===4?`${RN[r-1]}의 수호자`:`${RN[r-1]} ${r}-${k}`,k===4?'보스를 쓰러뜨리세요':(nextTag?`이번 방 보상: ${TAGS[nextTag].n} 유물 우대`:''),1.4);
+}
+function addE(t,x,y){
+ const d=ED[t],m=1+0.45*(region-1);
+ const e={t,x,y,r:d.r,hp:d.hp*m,mh:0,spd:d.spd,dmg:Math.round(d.dmg*(1+0.2*(region-1))),sp:0.7,fl:0,burn:0,bt:0,poi:0,pt:0,slow:0,conf:0,ca:0,cd:1+Math.random()*1.5,ph:Math.random()*6,steamCd:0,a:0,b:0,c:0,mode:0,mt:0,vx:0,vy:0,cdx:0,cdy:0};
+ e.mh=e.hp;E.push(e);return e;
+}
+
 
 }
 </script>
