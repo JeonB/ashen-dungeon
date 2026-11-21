@@ -263,6 +263,29 @@ function boom(x,y,r,d,c,skip){
  ring(x,y,c,r);for(let i=0;i<8;i++)FX.push(part(x,y,c,0.35,70));shake=Math.max(shake,1.5);
  for(const t of E.slice()){if(t!==skip&&alive(t)&&Math.hypot(t.x-x,t.y-y)<r+t.r){if(c==='#ff7a2f')burnE(t);hit(t,d,{proc:1,col:c})}}
 }
+function hit(e,d,o){
+ if(!(e.hp>0)||e.sp>0)return;
+ o=o||{};let dmg=d;
+ if(!o.proc){
+  if(weapon==='dag'&&P.buff>0)dmg*=1.5;
+  if(owned.shard&&e.slow>0)dmg*=1+0.35*owned.shard;
+  let crit=false;
+  if(weapon==='dag'&&P.shadowN>0){crit=true;P.shadowN--}
+  else crit=Math.random()<0.05+0.15*(owned.eye||0);
+  if(crit)dmg*=owned.seal?2.6:2;
+  o.crit=crit;hitCount++;
+  if(owned.ember&&Math.random()<Math.min(0.9,0.3*owned.ember))burnE(e);
+  if(owned.frost)chill(e);
+  if(owned.venom)e.poi=Math.min(maxPoi(),e.poi+owned.venom);
+  if(owned.coil&&hitCount%4===0)zap(e.x,e.y,nearest(e.x,e.y,55,2,e),6*owned.coil);
+  const a=Math.atan2(e.y-P.y,e.x-P.x);if(e.t!=='boss'){e.x+=Math.cos(a)*2;e.y+=Math.sin(a)*2}
+ }
+ e.hp-=dmg;e.fl=0.08;
+ num(e.x,e.y-e.r-6,dmg,o.crit?'#ff5c7a':(o.col||'#ffffff'));
+ for(let i=0;i<3;i++)FX.push(part(e.x,e.y,o.col||'#ffffff',0.22));
+ if(o.crit){stop=Math.max(stop,0.045);shake=Math.max(shake,1.5)}
+ if(e.hp<=0)die(e,o);
+}
 
 }
 </script>
