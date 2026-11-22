@@ -286,6 +286,19 @@ function hit(e,d,o){
  if(o.crit){stop=Math.max(stop,0.045);shake=Math.max(shake,1.5)}
  if(e.hp<=0)die(e,o);
 }
+function die(e,o){
+ kills++;stop=Math.max(stop,0.035);
+ for(let i=0;i<10;i++)FX.push(part(e.x,e.y,e.t==='boss'?'#ffb347':'#d9c7a7',0.5,55));
+ if(owned.fuse)boom(e.x,e.y,18,8*owned.fuse,'#ff7a2f',e);
+ if(comboOn.plague&&o.crit&&e.poi>0){nearest(e.x,e.y,45,3,e).forEach(t=>{t.poi=Math.min(maxPoi(),t.poi+e.poi)});ring(e.x,e.y,'#6fdc5a',45)}
+ if(e.t==='boss')shake=5;
+}
+function hurt(d,sx,sy){
+ if(P.iT>0||st!=='play')return;
+ P.hp-=d;P.iT=0.8;shake=3;stop=0.06;num(P.x,P.y-12,d,'#ff3b3b');
+ const a=Math.atan2(P.y-sy,P.x-sx);P.x+=Math.cos(a)*6;P.y+=Math.sin(a)*6;
+ if(P.hp<=0){P.hp=0;end(false)}
+}
 
 }
 </script>
