@@ -299,6 +299,13 @@ function hurt(d,sx,sy){
  const a=Math.atan2(P.y-sy,P.x-sx);P.x+=Math.cos(a)*6;P.y+=Math.sin(a)*6;
  if(P.hp<=0){P.hp=0;end(false)}
 }
+function shoot(x,y,a,s,d){EB.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,d})}
+function fire(e){
+ P.shot++;const six=P.shot%6===0;const a=Math.atan2(e.y-P.y,e.x-P.x);
+ PB.push({x:P.x,y:P.y-2,vx:Math.cos(a)*230,vy:Math.sin(a)*230,d:six?14:7,pr:six?3:0,big:six,six,hl:[]});
+ P.mag--;if(P.mag<=0)P.rel=1.1;P.face=Math.cos(a)>0?1:-1;
+ FX.push(part(P.x+Math.cos(a)*6,P.y+Math.sin(a)*6-2,'#ffe9b8',0.1,20));
+}
 
 }
 </script>
