@@ -306,6 +306,22 @@ function fire(e){
  P.mag--;if(P.mag<=0)P.rel=1.1;P.face=Math.cos(a)>0?1:-1;
  FX.push(part(P.x+Math.cos(a)*6,P.y+Math.sin(a)*6-2,'#ffe9b8',0.1,20));
 }
+function dodge(dx,dy){
+ if(st!=='play'||!P||P.dodCd>0)return;
+ const l=Math.hypot(dx,dy)||1;P.dx=dx/l;P.dy=dy/l;P.dodT=0.17;P.iT=Math.max(P.iT,0.32);P.dodCd=owned.boots?0.5:0.7;P.buff=1.2;
+ if(Math.abs(P.dx)>0.2)P.face=P.dx>0?1:-1;
+ if(owned.shadow)P.shadowN=3;
+ if(owned.feather)zap(P.x,P.y,nearest(P.x,P.y,70,3),8*owned.feather);
+}
+function special(){
+ if(st!=='play'||!P||P.spCd>0)return;
+ if(weapon==='dag'){P.spCd=6;P.spin=0.6;P.spinTick=0}
+ else{
+  P.spCd=7;const e=nearestOne(P.x,P.y,220);const a=e?Math.atan2(e.y-P.y,e.x-P.x):Math.atan2(P.ldy,P.ldx);
+  for(let i=0;i<6;i++){const aa=a+(i-2.5)*0.13;PB.push({x:P.x,y:P.y-2,vx:Math.cos(aa)*240,vy:Math.sin(aa)*240,d:9,pr:1,big:true,six:false,hl:[]})}
+  shake=2;
+ }
+}
 
 }
 </script>
