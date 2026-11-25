@@ -322,6 +322,18 @@ function special(){
   shake=2;
  }
 }
+function bossAI(e,dt,dx,dy,dd){
+ e.mt-=dt;
+ if(e.mode===1){e.vx=0;e.vy=0;if(e.mt<=0){e.mode=2;e.mt=0.55;e.cdx=dx/dd;e.cdy=dy/dd}}
+ else if(e.mode===2){e.vx=e.cdx*150;e.vy=e.cdy*150;if(e.mt<=0)e.mode=0}
+ else{
+  e.vx=dx/dd*e.spd;e.vy=dy/dd*e.spd;e.a+=dt;e.b+=dt;e.c+=dt;
+  if(e.a>Math.max(1.8,2.8-0.4*(region-1))){e.a=0;const n=10+4*(region-1),o=Math.random()*6;for(let i=0;i<n;i++)shoot(e.x,e.y,o+i*6.283/n,48,8+2*region)}
+  if(e.b>5){e.b=0;e.mode=1;e.mt=0.6}
+  if(e.c>8&&E.length<9){e.c=0;addE('bat',e.x-16,e.y);addE('bat',e.x+16,e.y)}
+ }
+}
+
 
 }
 </script>
