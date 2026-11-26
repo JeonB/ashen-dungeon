@@ -334,6 +334,87 @@ function bossAI(e,dt,dx,dy,dd){
  }
 }
 
+/* ---------- 업데이트 ---------- */
+function clampE(o){o.x=Math.max(8+o.r,Math.min(LW-8-o.r,o.x));o.y=Math.max(RY0+o.r,Math.min(LH-10-o.r,o.y))}
+function inRoom(b){return b.x>8&&b.x<LW-8&&b.y>RY0-4&&b.y<LH-10}
+function update(dt){
+ runT+=dt;
+ let mx=joy.x+((keys.ArrowRight||keys.KeyD)?1:0)-((keys.ArrowLeft||keys.KeyA)?1:0);
+ let my=joy.y+((keys.ArrowDown||keys.KeyS)?1:0)-((keys.ArrowUp||keys.KeyW)?1:0);
+ let ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml;ml=1}
+ if(ml<0.15){mx=0;my=0}else{P.ldx=mx/ml;P.ldy=my/ml;if(Math.abs(mx)>0.2)P.face=mx>0?1:-1}
+ P.dodCd-=dt;P.iT-=dt;P.buff-=dt;P.spCd-=dt;P.atk-=dt;
+ if(P.dodT>0){P.dodT-=dt;P.x+=P.dx*210*dt;P.y+=P.dy*210*dt;if(Math.random()<0.7)FX.push({x:P.x,y:P.y,vx:0,vy:0,t:0.2,c:'#8d7bd0'})}
+ else{const sp=P.spd*(1+0.15*(owned.boots||0));P.x+=mx*sp*dt;P.y+=my*sp*dt}
+ clampE(P);
+ /* 문 */
+ if(cleared&&doors.length&&P.y-P.r<=RY0+1){const d=doors.find(d=>Math.abs(P.x-d.x)<12);if(d){enterDoor(d);return}}
+ /* 공격 */
+ if(weapon==='dag'){
+  if(P.atk<=0){const e=nearestOne(P.x,P.y,P.r+12);if(e){P.atk=0.26;P.face=e.x>P.x?1:-1;FX.push({sl:1,x:P.x,y:P.y,a:Math.atan2(e.y-P.y,e.x-P.x),t:0.12});hit(e,6)}}
+  if(P.spin>0){P.spin-=dt;P.spinTick-=dt;if(P.spinTick<=0){P.spinTick=0.2;ring(P.x,P.y,'#cfc6ff',30);nearest(P.x,P.y,30,20).forEach(e=>hit(e,9))}}
+ }else{
+  if(P.rel<=0&&P.mag<6&&cleared)P.rel=1.1;
+  if(P.rel>0){P.rel-=dt;if(P.rel<=0){P.mag=6}}
+  else if(P.atk<=0){const e=nearestOne(P.x,P.y,115);if(e){P.atk=0.3;fire(e)}}
+ }
+ /* 플레이어 탄 */
+ for(const b of PB){
+  b.x+=b.vx*dt;b.y+=b.vy*dt;if(!inRoom(b)){b.dead=1;continue}
+  for(const e of E){
+   if(!alive(e)||b.hl.includes(e))continue;
+   if(Math.hypot(e.x-b.x,e.y-b.y)<e.r+(b.big?3:2)){
+    b.hl.push(e);hit(e,b.d);
+    if(b.six&&owned.sixth)boom(e.x,e.y,18,8*owned.sixth,'#ff7a2f',e);
+    if(b.pr>0)b.pr--;else{b.dead=1;break}
+   }
+  }
+ }
+ PB=PB.filter(b=>!b.dead);
+ /* 적 */
+ for(const e of E){
+  if(e.sp>0){e.sp-=dt;continue}
+  if(!(e.hp>0))continue;
+  e.fl-=dt;e.steamCd-=dt;
+  if(e.burn>0){e.burn-=dt;e.bt+=dt;if(e.bt>=0.5){e.bt=0;hit(e,2,{proc:1,col:'#ff7a2f'});if(Math.random()<0.8)FX.push(part(e.x,e.y-3,'#ff7a2f',0.3,15))}}
+  if(e.poi>0&&e.hp>0){e.pt+=dt;if(e.pt>=0.5){e.pt=0;hit(e,e.poi*(1+0.5*(owned.mask||0)),{proc:1,col:'#6fdc5a'})}}
+  if(!(e.hp>0))continue;
+  e.slow-=dt;
+  if(CL.some(c=>Math.hypot(c.x-e.x,c.y-e.y)<c.r))e.conf=0.4;else e.conf-=dt;
+  const sm=e.slow>0?0.6:1;
+  const dx=P.x-e.x,dy=P.y-e.y,dd=Math.hypot(dx,dy)||1;
+  let vx=0,vy=0;
+  if(e.conf>0&&e.t!=='boss'){
+   e.ph+=dt*3;vx=Math.cos(e.ph*1.7)*e.spd*0.8;vy=Math.sin(e.ph*1.3)*e.spd*0.8;e.ca+=dt;
+   if(e.ca>0.4){e.ca=0;const o=nearest(e.x,e.y,e.r+4,1,e)[0];if(o)hit(o,6,{proc:1,col:'#dfe6f0'})}
+  }else if(e.t==='ghoul'){vx=dx/dd*e.spd;vy=dy/dd*e.spd}
+  else if(e.t==='bat'){e.ph+=dt*6;const w=Math.sin(e.ph)*0.9;vx=(dx/dd-dy/dd*w)*e.spd;vy=(dy/dd+dx/dd*w)*e.spd}
+  else if(e.t==='caster'){
+   const s=dd<70?-1:dd>110?1:0;e.ph+=dt;
+   vx=dx/dd*e.spd*s-dy/dd*e.spd*0.6*Math.sin(e.ph);vy=dy/dd*e.spd*s+dx/dd*e.spd*0.6*Math.sin(e.ph);
+   e.cd-=dt;if(e.cd<=0){e.cd=2.3;shoot(e.x,e.y,Math.atan2(dy,dx),62,e.dmg)}
+  }else if(e.t==='boss'){bossAI(e,dt,dx,dy,dd);vx=e.vx;vy=e.vy}
+  e.x+=vx*sm*dt;e.y+=vy*sm*dt;clampE(e);
+  if(!(e.conf>0)&&dd<e.r+P.r&&P.iT<=0)hurt(e.dmg,e.x,e.y);
+ }
+ /* 겹침 해소 */
+ for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const a=E[i],b=E[j];const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||0.01,m=a.r+b.r;if(d<m){const p=(m-d)/2;const ka=a.t==='boss'?0:1,kb=b.t==='boss'?0:1;a.x-=dx/d*p*ka;a.y-=dy/d*p*ka;b.x+=dx/d*p*kb;b.y+=dy/d*p*kb}}
+ E=E.filter(e=>e.hp>0);
+ /* 적 탄 */
+ for(const b of EB){b.x+=b.vx*dt;b.y+=b.vy*dt;if(!inRoom(b)){b.dead=1;continue}if(Math.hypot(b.x-P.x,b.y-P.y)<P.r+2){if(P.iT<=0){hurt(b.d,b.x,b.y);b.dead=1}}}
+ EB=EB.filter(b=>!b.dead);
+ if(st!=='play')return;
+ /* 이펙트 */
+ for(const f of FX){f.t-=dt;if(f.ring)f.r+=(f.R/f.T)*dt;else if(!f.sl){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=0.9;f.vy*=0.9}}
+ FX=FX.filter(f=>f.t>0);
+ for(const t of TX){t.t-=dt;t.y-=18*dt}TX=TX.filter(t=>t.t>0);
+ for(const c of CL)c.t-=dt;CL=CL.filter(c=>c.t>0);
+ for(const l of LN)l.t-=dt;LN=LN.filter(l=>l.t>0);
+ /* 클리어 */
+ if(!cleared&&E.length===0){cleared=true;EB=[];clearT=0.6}
+ if(cleared&&clearT>0){clearT-=dt;if(clearT<=0){if(room===4&&region===3)end(true);else openReward()}}
+}
+
 
 }
 </script>
