@@ -558,6 +558,62 @@ let toastT=0;
 function toast(a,b,t){const el=$('toast');el.innerHTML='';const bb=document.createElement('b');bb.textContent=a;el.appendChild(bb);if(b){const s=document.createElement('small');s.textContent=b;el.appendChild(s)}el.classList.remove('on');void el.offsetWidth;el.classList.add('on');toastT=t||1.5}
 function showOv(id){document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on',o.id===id))}
 
+/* ---------- 입력 ---------- */
+const joy={on:false,id:null,bx:0,by:0,sx:0,sy:0,x:0,y:0,t0:0};
+stage.addEventListener('pointerdown',ev=>{
+ if(st==='pause'){st='play';showOv(null);return}
+ if(st!=='play'||joy.on||ev.target.closest('button'))return;
+ joy.on=true;joy.id=ev.pointerId;joy.bx=joy.sx=ev.clientX;joy.by=joy.sy=ev.clientY;joy.t0=performance.now();joy.x=joy.y=0;
+ try{stage.setPointerCapture(ev.pointerId)}catch(_){}
+ ev.preventDefault();
+});
+stage.addEventListener('pointermove',ev=>{
+ if(!joy.on||ev.pointerId!==joy.id)return;
+ let dx=ev.clientX-joy.bx,dy=ev.clientY-joy.by;const R=34,l=Math.hypot(dx,dy);
+ if(l>R){joy.bx=ev.clientX-dx/l*R;joy.by=ev.clientY-dy/l*R;dx=dx/l*R;dy=dy/l*R}
+ joy.x=dx/R;joy.y=dy/R;
+});
+function endJoy(ev){
+ if(!joy.on||ev.pointerId!==joy.id)return;
+ const dt=performance.now()-joy.t0,dx=ev.clientX-joy.sx,dy=ev.clientY-joy.sy;
+ if(dt<230&&Math.hypot(dx,dy)>22)dodge(dx,dy);
+ joy.on=false;joy.x=joy.y=0;
+}
+stage.addEventListener('pointerup',endJoy);stage.addEventListener('pointercancel',endJoy);
+$('sp').addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();special()});
+document.querySelectorAll('.weap button').forEach(b=>b.addEventListener('click',()=>startRun(b.dataset.w)));
+$('cards').addEventListener('click',ev=>{const c=ev.target.closest('.card');if(c&&st==='reward')pickRelic(c.dataset.id)});
+$('again').addEventListener('click',()=>{st='title';P=null;E=[];doors=[];cxText();showOv('ov-title')});
+addEventListener('keydown',ev=>{
+ keys[ev.code]=true;
+ if(st==='pause'){st='play';showOv(null);return}
+ if(st!=='play')return;
+ if(ev.code==='Space'||ev.code==='ShiftLeft'){ev.preventDefault();dodge(P.ldx,P.ldy)}
+ if(ev.code==='KeyJ'||ev.code==='KeyE')special();
+});
+addEventListener('keyup',ev=>{keys[ev.code]=false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&st==='play'){st='pause';joy.on=false;joy.x=joy.y=0;showOv('ov-pause')}});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+
+/* ---------- 타이틀 그림 ---------- */
+function drawTitle(){
+ const t=$('tcv').getContext('2d');t.imageSmoothingEnabled=false;t.clearRect(0,0,54,24);
+ t.fillStyle='rgba(0,0,0,.4)';t.fillRect(4,21,12,2);t.fillRect(22,21,12,2);t.fillRect(40,20,10,2);
+ t.drawImage(SP.ghoul.c,5,12);t.drawImage(SP.player.c,22,10);t.drawImage(SP.bat.c,40,4);
+ t.fillStyle='#e8e0cf';t.fillRect(33,15,1,4);t.fillStyle='#ffe9b8';t.fillRect(17,14,2,1);t.fillRect(12,14,2,1);
+}
+
+/* ---------- 루프 ---------- */
+let last=performance.now();
+function loop(now){
+ const dt=Math.min(0.05,(now-last)/1000);last=now;
+ if(st==='play'&&P){if(stop>0)stop-=dt;else update(dt)}
+ shake=Math.max(0,shake-dt*12);
+ if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on')}
+ draw(now);
+ hudAcc+=dt;if(hudAcc>0.08){hudAcc=0;hud()}
+ requestAnimationFrame(loop);
+}
 
 }
 </script>
