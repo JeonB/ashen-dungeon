@@ -46,6 +46,11 @@ python -m http.server 8000
 
 모바일에서 세로로 플레이할 때 가장 잘 맞습니다.
 
+## 문서 & 라이선스
+
+- 게임 설계 사양: [DESIGN.md](DESIGN.md)
+- 라이선스: [MIT](LICENSE)
+
 ---
 
 © 2026 JeonB · 개인 프로토타입
