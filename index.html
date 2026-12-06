@@ -194,6 +194,7 @@ const SP={
 const ED={ghoul:{r:5,hp:20,spd:26,dmg:8},bat:{r:4,hp:11,spd:46,dmg:6},caster:{r:5,hp:16,spd:18,dmg:8},boss:{r:11,hp:260,spd:22,dmg:12}};
 const AFFIX={shield:{n:'보호막',c:'#9fd0ff'},haste:{n:'신속',c:'#ffd24d'},regen:{n:'재생',c:'#8ef0a0'},explode:{n:'폭발',c:'#ff8a3a'},split:{n:'분열',c:'#c98bff'},blink:{n:'점멸',c:'#dfe6f0'}};
 const AK=Object.keys(AFFIX);
+const KIND={elite:'정예 방',wave:'웨이브 방',treasure:'보물 방'};
 
 /* 3x5 픽셀 숫자 */
 const DIG=["111101101101111","010110010010111","111001111100111","111001111001111","101101111001001","111100111001111","111100111101111","111001001001001","111101111101111","111101111001111"];
@@ -230,6 +231,7 @@ function getFloor(){
 let st='title', weapon='dag', P=null, E=[], PB=[], EB=[], FX=[], TX=[], CL=[], LN=[], doors=[];
 let region=1, room=1, nextTag=null, owned={}, tagLv={}, comboOn={}, runT=0, kills=0, shake=0, stop=0, hitCount=0, cleared=false, clearT=0, newRel=0, newCmb=0;
 let asc=0, selAsc=0;
+let roomKind='fight', waveN=0, waveMax=0, waveSize=0;
 const keys={};
 
 function startRun(w){
@@ -241,22 +243,34 @@ function startRun(w){
  $('spl').innerHTML=weapon==='dag'?'칼날<br>회오리':'연발<br>사격';
  st='play';newRoom();
 }
+function spawnWave(n,r,mode){
+ const types=r===1?['ghoul','ghoul','bat']:r===2?['ghoul','bat','caster']:['bat','caster','ghoul','caster'];
+ for(let i=0;i<n;i++){
+  const et=types[(Math.random()*types.length)|0];
+  let aff=null;
+  if(mode==='elite'){aff=[AK[(Math.random()*AK.length)|0]];if(Math.random()<0.4){const a2=AK[(Math.random()*AK.length)|0];if(a2!==aff[0])aff.push(a2)}}
+  else if(mode==='guard'){aff=['shield']}
+  else if(Math.random()<0.08+0.05*(r-1)+0.04*asc){aff=[AK[(Math.random()*AK.length)|0]];if((r>=3||asc>=2)&&Math.random()<0.35+0.08*asc){const a2=AK[(Math.random()*AK.length)|0];if(a2!==aff[0])aff.push(a2)}}
+  addE(et,rnd(20,LW-20),rnd(RY0+14,RY0+14+(LH-RY0)*0.45),aff);
+ }
+}
 function newRoom(){
  E=[];PB=[];EB=[];FX=[];TX=[];CL=[];LN=[];doors=[];$('dls').innerHTML='';cleared=false;
+ waveN=0;waveMax=0;waveSize=0;roomKind='fight';
  P.x=LW/2;P.y=LH-30;
  const r=region,k=room;
  if(k===4){addE('boss',LW/2,RY0+46)}
  else{
-  const n=3+k+2*(r-1);
-  const types=r===1?['ghoul','ghoul','bat']:r===2?['ghoul','bat','caster']:['bat','caster','ghoul','caster'];
-  for(let i=0;i<n;i++){
-   const et=types[(Math.random()*types.length)|0];
-   let aff=null;
-   if(Math.random()<0.08+0.05*(r-1)+0.04*asc){aff=[AK[(Math.random()*AK.length)|0]];if((r>=3||asc>=2)&&Math.random()<0.35+0.08*asc){const a2=AK[(Math.random()*AK.length)|0];if(a2!==aff[0])aff.push(a2)}}
-   addE(et,rnd(20,LW-20),rnd(RY0+14,RY0+14+(LH-RY0)*0.45),aff);
-  }
+  const kinds=['fight','fight','fight','elite','wave','treasure'];
+  roomKind=kinds[(Math.random()*kinds.length)|0];
+  const baseN=3+k+2*(r-1);
+  if(roomKind==='wave'){waveMax=3;waveN=1;waveSize=Math.max(2,Math.ceil(baseN*0.6));spawnWave(waveSize,r)}
+  else if(roomKind==='treasure'){spawnWave(2,r,'guard')}
+  else if(roomKind==='elite'){spawnWave(Math.max(2,baseN-2),r,'elite')}
+  else spawnWave(baseN,r);
  }
- toast(k===4?`${RN[r-1]}의 수호자`:`${RN[r-1]} ${r}-${k}`,k===4?'보스를 쓰러뜨리세요':(nextTag?`이번 방 보상: ${TAGS[nextTag].n} 유물 우대`:''),1.4);
+ const sub=k===4?'보스를 쓰러뜨리세요':((roomKind!=='fight'?KIND[roomKind]+' · ':'')+(nextTag?`${TAGS[nextTag].n} 유물 우대`:'적을 처치하세요'));
+ toast(k===4?`${RN[r-1]}의 수호자`:`${RN[r-1]} ${r}-${k}`,sub,1.4);
 }
 function addE(t,x,y,aff,mini){
  const d=ED[t],m=(1+0.45*(region-1))*(1+0.15*asc);
@@ -455,26 +469,32 @@ function update(dt){
  for(const c of CL)c.t-=dt;CL=CL.filter(c=>c.t>0);
  for(const l of LN)l.t-=dt;LN=LN.filter(l=>l.t>0);
  /* 클리어 */
- if(!cleared&&E.length===0){cleared=true;EB=[];clearT=0.6}
+ if(!cleared&&E.length===0){
+  if(waveMax>0&&waveN<waveMax){waveN++;spawnWave(waveSize,region);toast(`웨이브 ${waveN} / ${waveMax}`,'',1)}
+  else{cleared=true;EB=[];clearT=0.6}
+ }
  if(cleared&&clearT>0){clearT-=dt;if(clearT<=0){if(room===4&&region===3)end(true);else openReward()}}
 }
 
 /* ---------- 보상 / 문 ---------- */
-function rollRewards(){
+function rollRewards(count){
+ count=count||3;
  const pool=RELICS.filter(r=>!r.w||r.w===weapon);
  const picks=[];
  if(nextTag)picks.push(...shuffle(pool.filter(r=>r.t===nextTag)).slice(0,2));
  const rest=shuffle(pool.filter(r=>!picks.includes(r)));
- while(picks.length<3)picks.push(rest.shift());
+ while(picks.length<count&&rest.length)picks.push(rest.shift());
  return shuffle(picks);
 }
 function openReward(){
  if(st!=='play')return;
  st='reward';
- const picks=rollRewards();
- $('rsub').textContent=room===4?'보스 처치 보상 · 체력 30% 회복':(nextTag?`${TAGS[nextTag].n} 문을 골라 ${TAGS[nextTag].n} 유물이 우대돼요`:'하나를 골라 빌드에 더하세요');
+ const bonus=(roomKind==='elite'||roomKind==='treasure')?1:0;
+ const picks=rollRewards(3+bonus);
+ $('rsub').textContent=room===4?'보스 처치 보상 · 체력 30% 회복':((bonus?KIND[roomKind]+' 보상 · ':'')+(nextTag?`${TAGS[nextTag].n} 유물 우대`:'하나를 골라 빌드에 더하세요'));
  $('cards').innerHTML=picks.map(r=>{const tg=r.t?TAGS[r.t]:{n:'기본',c:'#b8aec4'};const isNew=!codex.r.includes(r.id);return `<button class="card" data-id="${r.id}" style="--c:${tg.c}"><span class="t">${tg.n}</span>${isNew?'<em>NEW</em>':''}<b>${r.n}</b><p>${r.d}</p>${owned[r.id]?`<span class="own">보유 ×${owned[r.id]}</span>`:''}</button>`}).join('');
  if(room===4)P.hp=Math.min(P.mh,P.hp+Math.round(P.mh*0.3));
+ else if(roomKind==='elite')P.hp=Math.min(P.mh,P.hp+6);
  showOv('ov-rew');
 }
 function pickRelic(id){
