@@ -79,7 +79,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <canvas id="cv" width="180" height="340"></canvas>
 
 <div id="hud">
-  <div class="row"><span id="loc">지하 묘지 1-1</span><span id="time">00:00</span></div>
+  <div class="row"><span id="loc">지하 묘지 1-1</span><span id="gold" style="color:#ffd24d"></span><span id="time">00:00</span></div>
   <div class="hp"><i id="hpf"></i><b id="hpt">60 / 60</b></div>
   <div class="row"><span id="ammo"></span><span id="tags"></span></div>
   <div id="boss"><div class="hp"><i id="bhf"></i><b id="bht">보스</b></div></div>
@@ -194,7 +194,7 @@ const SP={
 const ED={ghoul:{r:5,hp:20,spd:26,dmg:8},bat:{r:4,hp:11,spd:46,dmg:6},caster:{r:5,hp:16,spd:18,dmg:8},boss:{r:11,hp:260,spd:22,dmg:12}};
 const AFFIX={shield:{n:'보호막',c:'#9fd0ff'},haste:{n:'신속',c:'#ffd24d'},regen:{n:'재생',c:'#8ef0a0'},explode:{n:'폭발',c:'#ff8a3a'},split:{n:'분열',c:'#c98bff'},blink:{n:'점멸',c:'#dfe6f0'}};
 const AK=Object.keys(AFFIX);
-const KIND={elite:'정예 방',wave:'웨이브 방',treasure:'보물 방'};
+const KIND={elite:'정예 방',wave:'웨이브 방',treasure:'보물 방',altar:'제단',shop:'상인'};
 
 /* 3x5 픽셀 숫자 */
 const DIG=["111101101101111","010110010010111","111001111100111","111001111001111","101101111001001","111100111001111","111100111101111","111001001001001","111101111101111","111101111001111"];
@@ -231,13 +231,13 @@ function getFloor(){
 let st='title', weapon='dag', P=null, E=[], PB=[], EB=[], FX=[], TX=[], CL=[], LN=[], doors=[];
 let region=1, room=1, nextTag=null, owned={}, tagLv={}, comboOn={}, runT=0, kills=0, shake=0, stop=0, hitCount=0, cleared=false, clearT=0, newRel=0, newCmb=0;
 let asc=0, selAsc=0;
-let roomKind='fight', waveN=0, waveMax=0, waveSize=0;
+let roomKind='fight', waveN=0, waveMax=0, waveSize=0, gold=0, choices=null;
 const keys={};
 
 function startRun(w){
  weapon=w;asc=selAsc;
  P={x:LW/2,y:LH-34,r:5,hp:60,mh:60,spd:56,face:1,dodT:0,dodCd:0,dx:0,dy:-1,iT:0,buff:0,shadowN:0,atk:0,mag:6,shot:0,rel:0,spCd:0,spin:0,spinTick:0,ldx:0,ldy:-1};
- region=1;room=1;nextTag=null;owned={};tagLv={};comboOn={};runT=0;kills=0;newRel=0;newCmb=0;hitCount=0;
+ region=1;room=1;nextTag=null;owned={};tagLv={};comboOn={};runT=0;kills=0;newRel=0;newCmb=0;hitCount=0;gold=0;
  codex.runs++;saveCx();
  showOv(null);$('hud').classList.add('on');$('sp').classList.add('on');
  $('spl').innerHTML=weapon==='dag'?'칼날<br>회오리':'연발<br>사격';
@@ -256,17 +256,18 @@ function spawnWave(n,r,mode){
 }
 function newRoom(){
  E=[];PB=[];EB=[];FX=[];TX=[];CL=[];LN=[];doors=[];$('dls').innerHTML='';cleared=false;
- waveN=0;waveMax=0;waveSize=0;roomKind='fight';
+ waveN=0;waveMax=0;waveSize=0;roomKind='fight';choices=null;
  P.x=LW/2;P.y=LH-30;
  const r=region,k=room;
  if(k===4){addE('boss',LW/2,RY0+46)}
  else{
-  const kinds=['fight','fight','fight','elite','wave','treasure'];
+  const kinds=['fight','fight','fight','elite','wave','treasure','altar','shop'];
   roomKind=kinds[(Math.random()*kinds.length)|0];
   const baseN=3+k+2*(r-1);
   if(roomKind==='wave'){waveMax=3;waveN=1;waveSize=Math.max(2,Math.ceil(baseN*0.6));spawnWave(waveSize,r)}
   else if(roomKind==='treasure'){spawnWave(2,r,'guard')}
   else if(roomKind==='elite'){spawnWave(Math.max(2,baseN-2),r,'elite')}
+  else if(roomKind==='altar'||roomKind==='shop'){/* 비전투 방 */}
   else spawnWave(baseN,r);
  }
  const sub=k===4?'보스를 쓰러뜨리세요':((roomKind!=='fight'?KIND[roomKind]+' · ':'')+(nextTag?`${TAGS[nextTag].n} 유물 우대`:'적을 처치하세요'));
@@ -330,7 +331,7 @@ function hit(e,d,o){
  if(e.hp<=0)die(e,o);
 }
 function die(e,o){
- kills++;stop=Math.max(stop,0.035);
+ kills++;gold+=1+(e.elite?4:0);stop=Math.max(stop,0.035);
  for(let i=0;i<10;i++)FX.push(part(e.x,e.y,e.t==='boss'?'#ffb347':'#d9c7a7',0.5,55));
  if(e.elite){
   for(let i=0;i<12;i++)FX.push(part(e.x,e.y,'#ffcf6b',0.5,65));
@@ -473,7 +474,7 @@ function update(dt){
   if(waveMax>0&&waveN<waveMax){waveN++;spawnWave(waveSize,region);toast(`웨이브 ${waveN} / ${waveMax}`,'',1)}
   else{cleared=true;EB=[];clearT=0.6}
  }
- if(cleared&&clearT>0){clearT-=dt;if(clearT<=0){if(room===4&&region===3)end(true);else openReward()}}
+ if(cleared&&clearT>0){clearT-=dt;if(clearT<=0){if(room===4&&region===3)end(true);else if(roomKind==='altar')openAltar();else if(roomKind==='shop')openShop();else openReward()}}
 }
 
 /* ---------- 보상 / 문 ---------- */
@@ -497,17 +498,43 @@ function openReward(){
  else if(roomKind==='elite')P.hp=Math.min(P.mh,P.hp+6);
  showOv('ov-rew');
 }
-function pickRelic(id){
- const r=RELICS.find(x=>x.id===id);if(!r)return;
- owned[id]=(owned[id]||0)+1;
- if(!codex.r.includes(id)){codex.r.push(id);newRel++}
- if(id==='heart'){P.mh+=20;P.hp=Math.min(P.mh,P.hp+20)}
+function recalc(){
  tagLv={};RELICS.forEach(x=>{if(x.t&&owned[x.id])tagLv[x.t]=(tagLv[x.t]||0)+owned[x.id]});
  let found=null;
  COMBOS.forEach(c=>{const on=tagLv[c.a]>0&&tagLv[c.b]>0;if(on&&!comboOn[c.id]){found=c;if(!codex.c.includes(c.id)){codex.c.push(c.id);newCmb++}}comboOn[c.id]=on});
- saveCx();
+ return found;
+}
+function grantRelic(id){
+ const r=RELICS.find(x=>x.id===id);if(!r)return null;
+ owned[id]=(owned[id]||0)+1;
+ if(!codex.r.includes(id)){codex.r.push(id);newRel++}
+ if(id==='heart'){P.mh+=20;P.hp=Math.min(P.mh,P.hp+20)}
+ const found=recalc();saveCx();return found;
+}
+function pickRelic(id){
+ if(!RELICS.find(x=>x.id===id))return;
+ const found=grantRelic(id);
  showOv(null);st='play';makeDoors();
  if(found)toast('조합 발동: '+found.n,found.d,3.2);
+}
+function renderChoices(){$('cards').innerHTML=choices.map((it,i)=>`<button class="card" data-i="${i}" style="--c:${it.c}"><b>${it.label}</b><p>${it.desc}</p></button>`).join('')}
+function openAltar(){
+ if(st!=='play')return;st='reward';
+ $('rsub').textContent='제단 · 하나를 선택하세요';
+ const heal={label:'치유의 샘',desc:`체력 ${Math.round(P.mh*0.4)} 회복`,c:'#8ef0a0',act:()=>{P.hp=Math.min(P.mh,P.hp+Math.round(P.mh*0.4))}};
+ const ids=Object.keys(owned);
+ const up=ids.length?{label:'유물 강화',desc:'보유 유물 하나를 무작위로 +1 중첩',c:'#ffb347',act:()=>{const id=ids[(Math.random()*ids.length)|0];owned[id]=(owned[id]||0)+1;if(id==='heart'){P.mh+=20;P.hp+=20}recalc()}}:{label:'단련',desc:'최대 체력 +15, 15 회복',c:'#ffb347',act:()=>{P.mh+=15;P.hp=Math.min(P.mh,P.hp+15)}};
+ choices=[heal,up];renderChoices();showOv('ov-rew');
+}
+function openShop(){
+ if(st!=='play')return;st='reward';
+ $('rsub').textContent=`상인 · 보유 금화 ${gold}`;
+ const pool=RELICS.filter(r=>!r.w||r.w===weapon);const r1=pool[(Math.random()*pool.length)|0];
+ const pr=10+region*4,ph=8;
+ const buyR={label:`${r1.n} 구매`,desc:`${r1.t?TAGS[r1.t].n+' · ':''}금화 ${pr}${gold<pr?' (부족)':''}`,c:gold>=pr?(r1.t?TAGS[r1.t].c:'#b8aec4'):'#555',act:()=>{if(gold>=pr){gold-=pr;grantRelic(r1.id)}}};
+ const buyH={label:'치유 물약',desc:`체력 30 회복 · 금화 ${ph}${gold<ph?' (부족)':''}`,c:gold>=ph?'#8ef0a0':'#555',act:()=>{if(gold>=ph){gold-=ph;P.hp=Math.min(P.mh,P.hp+30)}}};
+ const skip={label:'지나간다',desc:'구매 없이 다음 방으로',c:'#888',act:()=>{}};
+ choices=[buyR,buyH,skip];renderChoices();showOv('ov-rew');
 }
 function makeDoors(){
  if(room===4)doors=[{x:LW/2,tag:'next'}];
@@ -612,6 +639,7 @@ function hud(){
  if(!P||st==='title')return;
  $('loc').textContent=`${RN[region-1]} ${region}-${room===4?'보스':room}`+(asc>0?` · 심연${asc}`:'');
  $('time').textContent=fmt(runT);
+ $('gold').textContent=gold>0?('금 '+gold):'';
  $('hpf').style.width=Math.max(0,100*P.hp/P.mh)+'%';$('hpt').textContent=`${Math.ceil(P.hp)} / ${P.mh}`;
  $('ammo').textContent=weapon==='gun'?(P.rel>0?'장전 중…':'●'.repeat(Math.max(0,P.mag))+'○'.repeat(6-Math.max(0,P.mag))):(P.buff>0?'회피 강화!':'');
  const h=TK.filter(t=>tagLv[t]).map(t=>`<span class="tg" style="--c:${TAGS[t].c}">${TAGS[t].n} ${tagLv[t]}</span>`).join('')+COMBOS.filter(c=>comboOn[c.id]).map(c=>`<span class="cb">${c.n}</span>`).join('');
@@ -652,7 +680,10 @@ $('sp').addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagati
 document.querySelectorAll('.weap button').forEach(b=>b.addEventListener('click',()=>startRun(b.dataset.w)));
 $('ascm').addEventListener('click',()=>{selAsc=Math.max(0,selAsc-1);updAsc()});
 $('ascp').addEventListener('click',()=>{selAsc=Math.min(codex.ascMax||0,selAsc+1);updAsc()});
-$('cards').addEventListener('click',ev=>{const c=ev.target.closest('.card');if(c&&st==='reward')pickRelic(c.dataset.id)});
+$('cards').addEventListener('click',ev=>{const c=ev.target.closest('.card');if(!c||st!=='reward')return;
+ if(choices){const it=choices[+c.dataset.i];choices=null;if(it&&it.act)it.act();showOv(null);st='play';makeDoors()}
+ else pickRelic(c.dataset.id);
+});
 $('again').addEventListener('click',()=>{st='title';P=null;E=[];doors=[];cxText();updAsc();showOv('ov-title')});
 addEventListener('keydown',ev=>{
  keys[ev.code]=true;
