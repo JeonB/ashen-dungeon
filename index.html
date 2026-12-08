@@ -74,6 +74,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 #ascsel{display:none;align-items:center;justify-content:center;gap:10px;font-size:16px;color:#c98bff}
 .abtn{background:var(--pan);border:2px solid var(--line);width:36px;height:32px;font-size:18px;line-height:1;color:#c98bff}
 #ascv{min-width:92px;text-align:center}
+.lnk{background:none;border:none;color:#ffd24d;font-size:15px;text-decoration:underline;padding:4px;cursor:pointer}
+#metalist{display:flex;flex-direction:column;gap:7px;width:100%;max-width:340px;margin:4px 0 10px}
+.mrow{display:flex;align-items:center;gap:8px;background:var(--pan);border:2px solid var(--line);padding:7px 9px;text-align:left}
+.mrow .mi{flex:1}.mrow .mi b{font-size:14px}.mrow .mi span{display:block;font-size:11px;color:#9a90a8}
+.mrow .mbuy{min-width:70px;font-size:12px;background:var(--pan);border:2px solid var(--line);color:#ffd24d;padding:6px 4px}
+.mrow .mbuy:disabled{color:#555;border-color:#333}
 </style>
 <div id="wrap"><div id="stage">
 <canvas id="cv" width="180" height="340"></canvas>
@@ -102,7 +108,15 @@ button{font:inherit;color:inherit;cursor:pointer}
     <li><b>빠르게 튕기기</b> 회피</li><li><b>우하단 버튼</b> 특수기</li>
   </ul>
   <p class="cx" id="cxt"></p>
+  <button id="metabtn" class="lnk"></button>
   <p class="pc">PC: WASD·방향키 이동 · Space 회피 · J 특수기</p>
+</div>
+
+<div id="ov-meta" class="ov">
+  <h2>잿더미 제단</h2>
+  <p class="sub" id="ashv"></p>
+  <div id="metalist"></div>
+  <button class="btn" id="metaback">돌아가기</button>
 </div>
 
 <div id="ov-rew" class="ov">
@@ -163,8 +177,17 @@ const COMBOS=[
 ];
 
 /* ---------- 도감 저장 ---------- */
-let codex={r:[],c:[],runs:0,wins:0,ascMax:0};
+let codex={r:[],c:[],runs:0,wins:0,ascMax:0,ash:0,meta:{}};
 try{const s=JSON.parse(localStorage.getItem('ashdg1')||'null');if(s&&Array.isArray(s.r)&&Array.isArray(s.c))codex=Object.assign(codex,s)}catch(_){}
+codex.ash=codex.ash||0;codex.meta=codex.meta||{};
+const META=[
+ {id:'vit',n:'활력',d:'시작 최대 체력 +8',max:8,cost:l=>10+l*8},
+ {id:'pow',n:'힘',d:'기본 피해 +1',max:6,cost:l=>14+l*10},
+ {id:'gold',n:'재물',d:'시작 금화 +15',max:5,cost:l=>10+l*8},
+ {id:'spd',n:'민첩',d:'이동 속도 +4%',max:5,cost:l=>12+l*9},
+ {id:'luck',n:'행운',d:'처치 금화 +1',max:5,cost:l=>12+l*10},
+];
+let metaPow=0;
 function saveCx(){try{localStorage.setItem('ashdg1',JSON.stringify(codex))}catch(_){}}
 function cxText(){$('cxt').textContent=`도감 · 유물 ${codex.r.length}/${RELICS.length} · 조합 ${codex.c.length}/${COMBOS.length} · 클리어 ${codex.wins}회 / ${codex.runs}판`}
 function updAsc(){
@@ -173,6 +196,20 @@ function updAsc(){
  const sel=$('ascsel');if(!sel)return;
  sel.style.display=max>0?'flex':'none';
  $('ascv').textContent='심연 '+selAsc+(max>0?` / ${max}`:'');
+}
+function metaBtnText(){const b=$('metabtn');if(b)b.textContent=`잿더미 제단 · 잿가루 ${codex.ash||0}`}
+function renderMeta(){
+ $('ashv').textContent=`보유 잿가루 ${codex.ash||0} · 영구 강화는 모든 런에 적용됩니다`;
+ $('metalist').innerHTML=META.map(m=>{
+  const lv=(codex.meta||{})[m.id]||0,maxed=lv>=m.max,c=m.cost(lv),afford=(codex.ash||0)>=c;
+  return `<div class="mrow"><div class="mi"><b>${m.n} <span style="color:#ffd24d">Lv.${lv}/${m.max}</span></b><span>${m.d}</span></div><button class="mbuy" data-id="${m.id}" ${maxed||!afford?'disabled':''}>${maxed?'최대':`잿가루 ${c}`}</button></div>`;
+ }).join('');
+}
+function buyMeta(id){
+ const m=META.find(x=>x.id===id);if(!m)return;
+ const lv=codex.meta[id]||0;if(lv>=m.max)return;const c=m.cost(lv);
+ if((codex.ash||0)<c)return;
+ codex.ash-=c;codex.meta[id]=lv+1;saveCx();renderMeta();metaBtnText();
 }
 
 /* ---------- 스프라이트 ---------- */
@@ -238,6 +275,8 @@ function startRun(w){
  weapon=w;asc=selAsc;
  P={x:LW/2,y:LH-34,r:5,hp:60,mh:60,spd:56,face:1,dodT:0,dodCd:0,dx:0,dy:-1,iT:0,buff:0,shadowN:0,atk:0,mag:6,shot:0,rel:0,spCd:0,spin:0,spinTick:0,ldx:0,ldy:-1};
  region=1;room=1;nextTag=null;owned={};tagLv={};comboOn={};runT=0;kills=0;newRel=0;newCmb=0;hitCount=0;gold=0;
+ const M=codex.meta||{};
+ P.mh+=(M.vit||0)*8;P.hp=P.mh;P.spd*=1+(M.spd||0)*0.04;metaPow=(M.pow||0);gold=(M.gold||0)*15;
  codex.runs++;saveCx();
  showOv(null);$('hud').classList.add('on');$('sp').classList.add('on');
  $('spl').innerHTML=weapon==='dag'?'칼날<br>회오리':'연발<br>사격';
@@ -310,6 +349,7 @@ function hit(e,d,o){
  o=o||{};let dmg=d;
  if(comboOn.freeze&&o.col==='#ffe14d'&&e.slow>0&&e.t!=='boss'){e.frz=Math.max(e.frz||0,1);ring(e.x,e.y,'#bfe8ff',e.r+4)}
  if(!o.proc){
+  dmg+=metaPow;
   if(weapon==='dag'&&P.buff>0)dmg*=1.5;
   if(owned.shard&&e.slow>0)dmg*=1+0.35*owned.shard;
   let crit=false;
@@ -331,7 +371,7 @@ function hit(e,d,o){
  if(e.hp<=0)die(e,o);
 }
 function die(e,o){
- kills++;gold+=1+(e.elite?4:0);stop=Math.max(stop,0.035);
+ kills++;gold+=1+((codex.meta||{}).luck||0)+(e.elite?4:0);stop=Math.max(stop,0.035);
  for(let i=0;i<10;i++)FX.push(part(e.x,e.y,e.t==='boss'?'#ffb347':'#d9c7a7',0.5,55));
  if(e.elite){
   for(let i=0;i<12;i++)FX.push(part(e.x,e.y,'#ffcf6b',0.5,65));
@@ -552,7 +592,10 @@ function enterDoor(d){
 function end(win){
  if(st==='end')return;
  st='end';
- if(win){codex.wins++;codex.ascMax=Math.min(12,Math.max(codex.ascMax||0,asc+1));saveCx()}
+ const earn=Math.round((region-1)*6+room*2+kills*0.5+(win?30:0)+asc*6);
+ codex.ash=(codex.ash||0)+earn;
+ if(win){codex.wins++;codex.ascMax=Math.min(12,Math.max(codex.ascMax||0,asc+1))}
+ saveCx();
  $('hud').classList.remove('on');$('sp').classList.remove('on');$('dls').innerHTML='';
  $('etitle').textContent=win?'던전 정복!':'쓰러졌다';
  $('esub').textContent=win?'세 지역의 수호자를 모두 쓰러뜨렸어요':`${RN[region-1]}에서 쓰러졌어요`;
@@ -560,7 +603,7 @@ function end(win){
  const rl=RELICS.filter(r=>owned[r.id]).map(r=>r.n+(owned[r.id]>1?' ×'+owned[r.id]:''));
  $('erel').textContent=rl.length?'유물: '+rl.join(', '):'유물 없음';
  const cl=COMBOS.filter(c=>comboOn[c.id]).map(c=>c.n);
- $('ecx').textContent=`도감 새로 등록: 유물 ${newRel}개, 조합 ${newCmb}개`+(cl.length?` · 발동한 조합: ${cl.join(', ')}`:'');
+ $('ecx').textContent=`도감 새로 등록: 유물 ${newRel}개, 조합 ${newCmb}개`+(cl.length?` · 발동한 조합: ${cl.join(', ')}`:'')+` · 잿가루 +${earn}`;
  setTimeout(()=>showOv('ov-end'),win?0:600);
 }
 
@@ -680,11 +723,14 @@ $('sp').addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagati
 document.querySelectorAll('.weap button').forEach(b=>b.addEventListener('click',()=>startRun(b.dataset.w)));
 $('ascm').addEventListener('click',()=>{selAsc=Math.max(0,selAsc-1);updAsc()});
 $('ascp').addEventListener('click',()=>{selAsc=Math.min(codex.ascMax||0,selAsc+1);updAsc()});
+$('metabtn').addEventListener('click',()=>{renderMeta();showOv('ov-meta')});
+$('metaback').addEventListener('click',()=>showOv('ov-title'));
+$('metalist').addEventListener('click',ev=>{const b=ev.target.closest('.mbuy');if(b&&b.dataset.id)buyMeta(b.dataset.id)});
 $('cards').addEventListener('click',ev=>{const c=ev.target.closest('.card');if(!c||st!=='reward')return;
  if(choices){const it=choices[+c.dataset.i];choices=null;if(it&&it.act)it.act();showOv(null);st='play';makeDoors()}
  else pickRelic(c.dataset.id);
 });
-$('again').addEventListener('click',()=>{st='title';P=null;E=[];doors=[];cxText();updAsc();showOv('ov-title')});
+$('again').addEventListener('click',()=>{st='title';P=null;E=[];doors=[];cxText();updAsc();metaBtnText();showOv('ov-title')});
 addEventListener('keydown',ev=>{
  keys[ev.code]=true;
  if(st==='pause'){st='play';showOv(null);return}
@@ -715,7 +761,7 @@ function loop(now){
  hudAcc+=dt;if(hudAcc>0.08){hudAcc=0;hud()}
  requestAnimationFrame(loop);
 }
-fit();cxText();updAsc();drawTitle();requestAnimationFrame(loop);
+fit();cxText();updAsc();metaBtnText();drawTitle();requestAnimationFrame(loop);
 }
 </script>
 </body>
