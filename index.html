@@ -269,7 +269,7 @@ function getFloor(){
 }
 
 /* ---------- 상태 ---------- */
-let st='title', weapon='dag', P=null, E=[], PB=[], EB=[], FX=[], TX=[], CL=[], LN=[], doors=[];
+let st='title', weapon='dag', P=null, E=[], PB=[], EB=[], FX=[], TX=[], CL=[], LN=[], doors=[], HZ=[];
 let region=1, room=1, nextTag=null, owned={}, tagLv={}, comboOn={}, runT=0, kills=0, shake=0, stop=0, hitCount=0, cleared=false, clearT=0, newRel=0, newCmb=0;
 let asc=0, selAsc=0;
 let roomKind='fight', waveN=0, waveMax=0, waveSize=0, gold=0, choices=null;
@@ -298,7 +298,7 @@ function spawnWave(n,r,mode){
  }
 }
 function newRoom(){
- E=[];PB=[];EB=[];FX=[];TX=[];CL=[];LN=[];doors=[];$('dls').innerHTML='';cleared=false;
+ E=[];PB=[];EB=[];FX=[];TX=[];CL=[];LN=[];doors=[];HZ=[];$('dls').innerHTML='';cleared=false;
  waveN=0;waveMax=0;waveSize=0;roomKind='fight';choices=null;
  P.x=LW/2;P.y=LH-30;
  const r=region,k=room;
@@ -312,6 +312,11 @@ function newRoom(){
   else if(roomKind==='elite'){spawnWave(Math.max(2,baseN-2),r,'elite')}
   else if(roomKind==='altar'||roomKind==='shop'){/* 비전투 방 */}
   else spawnWave(baseN,r);
+  if(roomKind==='fight'||roomKind==='elite'||roomKind==='wave'){
+   const nb=(Math.random()*2.3)|0;
+   for(let i=0;i<nb;i++)HZ.push({t:'barrel',x:rnd(24,LW-24),y:rnd(RY0+22,LH-44),r:5,hp:12});
+   if(Math.random()<0.4)HZ.push({t:'spike',x:rnd(26,LW-26),y:rnd(RY0+26,LH-46),r:9,ph:Math.random()*2,on:0,pt:0});
+  }
  }
  const sub=k===4?'보스를 쓰러뜨리세요':((roomKind!=='fight'?KIND[roomKind]+' · ':'')+(nextTag?`${TAGS[nextTag].n} 유물 우대`:'적을 처치하세요'));
  toast(k===4?`${RN[r-1]}의 수호자`:`${RN[r-1]} ${r}-${k}`,sub,1.4);
@@ -427,17 +432,26 @@ function special(){
 }
 function bossAI(e,dt,dx,dy,dd){
  e.mt-=dt;
- if(e.mode===1){e.vx=0;e.vy=0;if(e.mt<=0){e.mode=2;e.mt=0.55;e.cdx=dx/dd;e.cdy=dy/dd}}
- else if(e.mode===2){e.vx=e.cdx*150;e.vy=e.cdy*150;if(e.mt<=0)e.mode=0}
+ const ph2=e.hp<e.mh*0.5;
+ if(ph2&&!e.enr){e.enr=1;ring(e.x,e.y,'#ff5c7a',44);for(let i=0;i<16;i++)FX.push(part(e.x,e.y,'#ff5c7a',0.5,85));shake=Math.max(shake,4);toast('격노!','보스가 더 거세집니다',1.6)}
+ if(e.mode===1){e.vx=0;e.vy=0;if(e.mt<=0){e.mode=2;e.mt=ph2?0.5:0.55;e.cdx=dx/dd;e.cdy=dy/dd}}
+ else if(e.mode===2){const cs=ph2?190:150;e.vx=e.cdx*cs;e.vy=e.cdy*cs;if(e.mt<=0)e.mode=0}
  else{
-  e.vx=dx/dd*e.spd;e.vy=dy/dd*e.spd;e.a+=dt;e.b+=dt;e.c+=dt;
-  if(e.a>Math.max(1.8,2.8-0.4*(region-1))){e.a=0;const n=10+4*(region-1),o=Math.random()*6;for(let i=0;i<n;i++)shoot(e.x,e.y,o+i*6.283/n,48,8+2*region)}
-  if(e.b>5){e.b=0;e.mode=1;e.mt=0.6}
-  if(e.c>8&&E.length<9){e.c=0;addE('bat',e.x-16,e.y);addE('bat',e.x+16,e.y)}
+  const ms=ph2?1.3:1;e.vx=dx/dd*e.spd*ms;e.vy=dy/dd*e.spd*ms;e.a+=dt;e.b+=dt;e.c+=dt;
+  if(e.a>Math.max(ph2?1.1:1.8,(ph2?2.0:2.8)-0.4*(region-1))){e.a=0;const n=((10+4*(region-1))*(ph2?1.5:1))|0,o=Math.random()*6;for(let i=0;i<n;i++)shoot(e.x,e.y,o+i*6.283/n,ph2?58:48,8+2*region);if(ph2){const o2=o+0.3;for(let i=0;i<n;i++)shoot(e.x,e.y,o2+i*6.283/n,38,8+2*region)}}
+  if(e.b>(ph2?3.5:5)){e.b=0;e.mode=1;e.mt=0.6}
+  if(e.c>(ph2?6:8)&&E.length<9){e.c=0;addE('bat',e.x-16,e.y);addE('bat',e.x+16,e.y);if(ph2)addE('bat',e.x,e.y-14)}
  }
 }
 
 /* ---------- 업데이트 ---------- */
+function blowBarrel(b){
+ b.dead=1;ring(b.x,b.y,'#ff8a3a',34);for(let i=0;i<12;i++)FX.push(part(b.x,b.y,'#ff8a3a',0.45,80));shake=Math.max(shake,3);
+ const dmg=Math.round(14+3*region);
+ for(const e of E){if(alive(e)&&Math.hypot(e.x-b.x,e.y-b.y)<32){burnE(e);hit(e,dmg,{proc:1,col:'#ff7a2f'})}}
+ if(P&&P.hp>0&&Math.hypot(P.x-b.x,P.y-b.y)<30)hurt(Math.round(dmg*0.6),b.x,b.y);
+ for(const o of HZ){if(o!==b&&o.t==='barrel'&&!o.dead&&Math.hypot(o.x-b.x,o.y-b.y)<34&&!(o.chain>0))o.chain=0.08}
+}
 function clampE(o){o.x=Math.max(8+o.r,Math.min(LW-8-o.r,o.x));o.y=Math.max(RY0+o.r,Math.min(LH-10-o.r,o.y))}
 function inRoom(b){return b.x>8&&b.x<LW-8&&b.y>RY0-4&&b.y<LH-10}
 function update(dt){
@@ -479,11 +493,27 @@ function update(dt){
   }
  }
  PB=PB.filter(b=>!b.dead);
+ /* 위험물 */
+ for(const h of HZ){
+  if(h.dead)continue;
+  if(h.t==='barrel'){
+   if(h.chain>0){h.chain-=dt;if(h.chain<=0){blowBarrel(h);continue}}
+   for(const b of PB){if(!b.dead&&Math.hypot(b.x-h.x,b.y-h.y)<h.r+2){b.dead=1;h.hp-=b.d;if(h.hp<=0){blowBarrel(h);break}}}
+   if(!h.dead&&weapon!=='gun'&&weapon!=='wand'&&P.atk>0.1&&Math.hypot(P.x-h.x,P.y-h.y)<P.r+14){h.hp-=10;if(h.hp<=0)blowBarrel(h)}
+  }else if(h.t==='spike'){
+   h.ph+=dt;const on=(h.ph%2)>1.15;h.on=on?1:0;if(h.pt>0)h.pt-=dt;
+   if(on){
+    if(P&&P.hp>0&&Math.hypot(P.x-h.x,P.y-h.y)<h.r&&h.pt<=0){hurt(Math.round(6+2*region),h.x,h.y);h.pt=0.7}
+    for(const e of E){if(alive(e)&&e.t!=='boss'&&(e.spk||0)<=0&&Math.hypot(e.x-h.x,e.y-h.y)<h.r){hit(e,6,{proc:1,col:'#d7dbe6'});e.spk=0.7}}
+   }
+  }
+ }
+ HZ=HZ.filter(h=>!h.dead);
  /* 적 */
  for(const e of E){
   if(e.sp>0){e.sp-=dt;continue}
   if(!(e.hp>0))continue;
-  e.fl-=dt;e.steamCd-=dt;if(e.inv>0)e.inv-=dt;
+  e.fl-=dt;e.steamCd-=dt;if(e.inv>0)e.inv-=dt;if(e.spk>0)e.spk-=dt;
   if(e.elite){if(e.aff.includes('regen')&&e.hp<e.mh)e.hp=Math.min(e.mh,e.hp+4*dt);if(e.aff.includes('blink')){e.blinkT-=dt;if(e.blinkT<=0){e.blinkT=2.2;e.inv=0.35}}}
   if(e.burn>0){e.burn-=dt;e.bt+=dt;if(e.bt>=0.5){e.bt=0;hit(e,2,{proc:1,col:'#ff7a2f'});if(Math.random()<0.8)FX.push(part(e.x,e.y-3,'#ff7a2f',0.3,15))}}
   if(e.poi>0&&e.hp>0){e.pt+=dt;if(e.pt>=0.5){e.pt=0;hit(e,e.poi*(1+0.5*(owned.mask||0)),{proc:1,col:'#6fdc5a'})}}
@@ -646,6 +676,12 @@ function draw(now){
  }
  /* 증기 / 유독 가스 */
  for(const c of CL){ctx.globalAlpha=Math.min(0.38,c.t*0.3);ctx.fillStyle=c.gas?'#8fdc66':'#dfe6f0';for(let i=0;i<5;i++){const a=i*1.26+tt;ctx.beginPath();ctx.arc(c.x+Math.cos(a)*c.r*0.45,c.y+Math.sin(a)*c.r*0.35,c.r*0.5,0,6.283);ctx.fill()}ctx.globalAlpha=1}
+ /* 위험물 */
+ for(const h of HZ){if(h.dead)continue;
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(Math.round(h.x-h.r*0.6),Math.round(h.y+4),Math.round(h.r*1.2),2);
+  if(h.t==='barrel'){ctx.fillStyle='#7a4a24';ctx.fillRect(Math.round(h.x-4),Math.round(h.y-5),8,10);ctx.fillStyle='#caa15e';ctx.fillRect(Math.round(h.x-4),Math.round(h.y-2),8,2);ctx.fillStyle='#3a2414';ctx.fillRect(Math.round(h.x-4),Math.round(h.y-5),8,1)}
+  else{ctx.fillStyle=h.on?'#e6e0d0':'#4a4150';for(let i=-1;i<2;i++){const bx=Math.round(h.x+i*5);if(h.on){ctx.beginPath();ctx.moveTo(bx-2,h.y+3);ctx.lineTo(bx,h.y-4);ctx.lineTo(bx+2,h.y+3);ctx.closePath();ctx.fill()}else ctx.fillRect(bx-2,Math.round(h.y+1),4,2)}}
+ }
  /* 그림자 + 개체 */
  const list=[...E,P].sort((a,b)=>a.y-b.y);
  for(const o of list){
