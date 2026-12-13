@@ -610,7 +610,7 @@ function openAltar(){
  $('rsub').textContent='제단 · 하나를 선택하세요';
  const heal={label:'치유의 샘',desc:`체력 ${Math.round(P.mh*0.4)} 회복`,c:'#8ef0a0',act:()=>{P.hp=Math.min(P.mh,P.hp+Math.round(P.mh*0.4))}};
  const ids=Object.keys(owned);
- const up=ids.length?{label:'유물 강화',desc:'보유 유물 하나를 무작위로 +1 중첩',c:'#ffb347',act:()=>{const id=ids[(Math.random()*ids.length)|0];owned[id]=(owned[id]||0)+1;if(id==='heart'){P.mh+=20;P.hp+=20}recalc()}}:{label:'단련',desc:'최대 체력 +15, 15 회복',c:'#ffb347',act:()=>{P.mh+=15;P.hp=Math.min(P.mh,P.hp+15)}};
+ const up=ids.length?{label:'유물 강화',desc:'보유 유물 하나를 무작위로 +1 중첩',c:'#ffb347',act:()=>{const id=ids[(Math.random()*ids.length)|0];owned[id]=(owned[id]||0)+1;if(id==='heart'){P.mh+=20;P.hp+=20}const f=recalc();saveCx();if(f)toast('조합 발동: '+f.n,f.d,3.2)}}:{label:'단련',desc:'최대 체력 +15, 15 회복',c:'#ffb347',act:()=>{P.mh+=15;P.hp=Math.min(P.mh,P.hp+15)}};
  choices=[heal,up];renderChoices();showOv('ov-rew');
 }
 function openShop(){
@@ -618,8 +618,8 @@ function openShop(){
  $('rsub').textContent=`상인 · 보유 금화 ${gold}`;
  const pool=RELICS.filter(r=>!r.w||r.w===weapon);const r1=pool[(Math.random()*pool.length)|0];
  const pr=10+region*4,ph=8;
- const buyR={label:`${r1.n} 구매`,desc:`${r1.t?TAGS[r1.t].n+' · ':''}금화 ${pr}${gold<pr?' (부족)':''}`,c:gold>=pr?(r1.t?TAGS[r1.t].c:'#b8aec4'):'#555',act:()=>{if(gold>=pr){gold-=pr;grantRelic(r1.id)}}};
- const buyH={label:'치유 물약',desc:`체력 30 회복 · 금화 ${ph}${gold<ph?' (부족)':''}`,c:gold>=ph?'#8ef0a0':'#555',act:()=>{if(gold>=ph){gold-=ph;P.hp=Math.min(P.mh,P.hp+30)}}};
+ const buyR={label:`${r1.n} 구매`,desc:`${r1.t?TAGS[r1.t].n+' · ':''}금화 ${pr}${gold<pr?' (부족)':''}`,c:gold>=pr?(r1.t?TAGS[r1.t].c:'#b8aec4'):'#555',act:()=>{if(gold<pr)return false;gold-=pr;const f=grantRelic(r1.id);if(f)toast('조합 발동: '+f.n,f.d,3.2)}};
+ const buyH={label:'치유 물약',desc:`체력 30 회복 · 금화 ${ph}${gold<ph?' (부족)':''}`,c:gold>=ph?'#8ef0a0':'#555',act:()=>{if(gold<ph)return false;gold-=ph;P.hp=Math.min(P.mh,P.hp+30)}};
  const skip={label:'지나간다',desc:'구매 없이 다음 방으로',c:'#888',act:()=>{}};
  choices=[buyR,buyH,skip];renderChoices();showOv('ov-rew');
 }
@@ -782,7 +782,7 @@ $('metabtn').addEventListener('click',()=>{renderMeta();showOv('ov-meta')});
 $('metaback').addEventListener('click',()=>showOv('ov-title'));
 $('metalist').addEventListener('click',ev=>{const b=ev.target.closest('.mbuy');if(b&&b.dataset.id)buyMeta(b.dataset.id)});
 $('cards').addEventListener('click',ev=>{const c=ev.target.closest('.card');if(!c||st!=='reward')return;
- if(choices){const it=choices[+c.dataset.i];choices=null;if(it&&it.act)it.act();showOv(null);st='play';makeDoors()}
+ if(choices){const it=choices[+c.dataset.i];const ok=it&&it.act?it.act():true;if(ok===false){renderChoices();return}choices=null;showOv(null);st='play';makeDoors()}
  else pickRelic(c.dataset.id);
 });
 $('again').addEventListener('click',()=>{st='title';P=null;E=[];doors=[];cxText();updAsc();metaBtnText();showOv('ov-title')});
