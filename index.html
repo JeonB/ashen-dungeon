@@ -493,9 +493,9 @@ function update(dt){
   }
  }
  PB=PB.filter(b=>!b.dead);
- /* 위험물 */
+ /* 위험물 (방을 비우면 비활성화) */
  for(const h of HZ){
-  if(h.dead)continue;
+  if(h.dead||cleared){h.on=0;continue}
   if(h.t==='barrel'){
    if(h.chain>0){h.chain-=dt;if(h.chain<=0){blowBarrel(h);continue}}
    for(const b of PB){if(!b.dead&&Math.hypot(b.x-h.x,b.y-h.y)<h.r+2){b.dead=1;h.hp-=b.d;if(h.hp<=0){blowBarrel(h);break}}}
