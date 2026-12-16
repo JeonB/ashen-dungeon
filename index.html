@@ -230,9 +230,10 @@ const SP={
  ghoul:mk(["...kkkkk...","..kGGGGGk..",".kGeGGGeGk.",".kGGGGGGGk.",".kGkTkTkGk.","..kGGGGGk..",".kGGkGkGGk.","kGGk.k.kGGk",".kk.....kk."],{k:K,G:'#7a9a6a',e:'#ff3b3b',T:'#e8e0cf'}),
  bat:mk(["k.........k","kk..kkk..kk","kWk.kWk.kWk","kWWkWeWkWWk",".kWWWWWWWk.","..kkWWWkk..","....k.k...."],{k:K,W:'#6a4a8e',e:'#ffe14d'}),
  caster:mk(["...kkkkk...","..kPPPPPk..",".kPkBBBkPk.",".kPBeBeBPk.","..kBBBBBk..",".kPPkBkPPk.","kPPPPPPPPPk",".kPPPPPPPk.","..kPk.kPk..","..kk...kk.."],{k:K,P:'#3c5aa6',B:'#e8e0cf',e:'#7fd6ff'}),
+ spore:mk(["...kkkkk...",".kkGGGGGkk.",".kGsGGGsGk.","kGGGGGGGGGk","kGGeGGGeGGk","kGGGGGGGGGk",".kGGdddGGk.",".kkGGGGGkk.","...k...k..."],{k:K,G:'#6a9a4a',s:'#9fd36a',d:'#3e5e2e',e:'#c8ff8a'}),
  boss:mk(["......kkkkkkkk......","....kkOOOOOOOOkk....","...kOOOOOOOOOOOOk...","..kOOkkkOOOOkkkOOk..","..kOkeeekOOkeeekOk..","..kOkeeekOOkeeekOk..","..kOOkkkOOOOkkkOOk..","..kOOOOOOkkOOOOOOk..","...kOOOOkkkkOOOOk...","...kOkTkTkTkTkOk....","....kOOOOOOOOOOk....","..kkMMkOOOOOOkMMkk..",".kMMMMkkOOOOkkMMMMk.","kMMMMk..kkkk..kMMMMk",".kkkk..........kkkk."],{k:K,O:'#b8a88a',e:'#ff4f2f',T:'#f3ead8',M:'#6b4a3a'})
 };
-const ED={ghoul:{r:5,hp:20,spd:26,dmg:8},bat:{r:4,hp:11,spd:46,dmg:6},caster:{r:5,hp:16,spd:18,dmg:8},boss:{r:11,hp:260,spd:22,dmg:12}};
+const ED={ghoul:{r:5,hp:20,spd:26,dmg:8},bat:{r:4,hp:11,spd:46,dmg:6},caster:{r:5,hp:16,spd:18,dmg:8},spore:{r:6,hp:26,spd:14,dmg:7},boss:{r:11,hp:260,spd:22,dmg:12}};
 const AFFIX={shield:{n:'보호막',c:'#9fd0ff'},haste:{n:'신속',c:'#ffd24d'},regen:{n:'재생',c:'#8ef0a0'},explode:{n:'폭발',c:'#ff8a3a'},split:{n:'분열',c:'#c98bff'},blink:{n:'점멸',c:'#dfe6f0'}};
 const AK=Object.keys(AFFIX);
 const KIND={elite:'정예 방',wave:'웨이브 방',treasure:'보물 방',altar:'제단',shop:'상인'};
@@ -287,7 +288,7 @@ function startRun(w){
  st='play';newRoom();
 }
 function spawnWave(n,r,mode){
- const types=r===1?['ghoul','ghoul','bat']:r===2?['ghoul','bat','caster']:['bat','caster','ghoul','caster'];
+ const types=r===1?['ghoul','ghoul','bat']:r===2?['ghoul','bat','caster','spore']:['bat','caster','ghoul','caster','spore'];
  for(let i=0;i<n;i++){
   const et=types[(Math.random()*types.length)|0];
   let aff=null;
@@ -387,6 +388,11 @@ function die(e,o){
   if(P&&P.hp>0){P.hp=Math.min(P.mh,P.hp+4);num(P.x,P.y-12,4,'#8ef0a0')}
   if(e.aff.includes('explode')){ring(e.x,e.y,'#ff8a3a',30);for(let i=0;i<10;i++)FX.push(part(e.x,e.y,'#ff8a3a',0.4,80));shake=Math.max(shake,2);if(P&&Math.hypot(P.x-e.x,P.y-e.y)<28)hurt(Math.round(10+4*(region-1)),e.x,e.y)}
   if(e.aff.includes('split')&&!e.mini){const mt=e.t==='boss'?'ghoul':e.t;addE(mt,e.x-8,e.y,null,1);addE(mt,e.x+8,e.y,null,1)}
+ }
+ if(e.t==='spore'){
+  CL.push({x:e.x,y:e.y,r:30,t:3.2,gas:1,pg:1});ring(e.x,e.y,'#6fdc5a',30);for(let i=0;i<10;i++)FX.push(part(e.x,e.y,'#6fdc5a',0.5,60));
+  for(const t of E){if(t!==e&&alive(t)&&Math.hypot(t.x-e.x,t.y-e.y)<30)t.poi=Math.min(maxPoi(),t.poi+2)}
+  if(P&&P.hp>0&&P.iT<=0&&Math.hypot(P.x-e.x,P.y-e.y)<26)hurt(5,e.x,e.y);
  }
  if(comboOn.rupture&&o&&o.crit&&e.burn>0)boom(e.x,e.y,28,Math.round(10+2*region),'#ff7a2f',e);
  if(owned.fuse)boom(e.x,e.y,18,8*owned.fuse,'#ff7a2f',e);
@@ -553,6 +559,10 @@ function update(dt){
    const s=dd<72?-0.5:dd>120?0.6:0;vx=dx/dd*e.spd*s;vy=dy/dd*e.spd*s;
    e.cd-=dt;if(e.cd<=0){e.cd=2.1;const a=Math.atan2(dy,dx);for(let k=-1;k<2;k++)shoot(e.x,e.y,a+k*0.2,64,e.dmg)}
   }
+  else if(e.t==='spore'){
+   /* 포자: 느리게 떠다니며 접근, 처치 시 유독 가스 폭발 */
+   e.ph+=dt*2;const bob=Math.sin(e.ph)*0.3;vx=(dx/dd-dy/dd*bob)*e.spd;vy=(dy/dd+dx/dd*bob)*e.spd;
+  }
   else if(e.t==='boss'){bossAI(e,dt,dx,dy,dd);vx=e.vx;vy=e.vy}
   e.x+=vx*sm*dt;e.y+=vy*sm*dt;clampE(e);
   if(!fr&&!(e.conf>0)&&P.iT<=0&&Math.hypot(P.x-e.x,P.y-e.y)<e.r+P.r)hurt(e.dmg,e.x,e.y);
@@ -569,6 +579,9 @@ function update(dt){
  FX=FX.filter(f=>f.t>0);
  for(const t of TX){t.t-=dt;t.y-=18*dt}TX=TX.filter(t=>t.t>0);
  for(const c of CL)c.t-=dt;CL=CL.filter(c=>c.t>0);
+ /* 유독 가스는 플레이어도 위협 (위치 선정 유도) */
+ let inG=false;for(const c of CL)if(c.pg&&Math.hypot(P.x-c.x,P.y-c.y)<c.r){inG=true;break}
+ if(inG){P.gt=(P.gt||0)+dt;if(P.gt>=0.6){P.gt=0;P.hp-=4;num(P.x,P.y-12,4,'#6fdc5a');shake=Math.max(shake,1);if(P.hp<=0){P.hp=0;end(false)}}}else P.gt=0;
  for(const l of LN)l.t-=dt;LN=LN.filter(l=>l.t>0);
  /* 클리어 */
  if(!cleared&&E.length===0){
