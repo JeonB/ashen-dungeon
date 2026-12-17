@@ -36,6 +36,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #sp{position:absolute;right:14px;bottom:16px;width:66px;height:66px;border-radius:50%;border:3px solid #000;outline:2px solid #ffb347;background:conic-gradient(#ffb347 var(--p,100%),#3a2f48 0);display:none;align-items:center;justify-content:center;font-size:14px;color:#1a1020;touch-action:none}
 #sp.on{display:flex}
 #sp span{background:#1d1626;color:var(--ink);width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1.05;text-align:center}
+#dash{position:absolute;left:14px;bottom:16px;width:60px;height:60px;border-radius:50%;border:3px solid #000;outline:2px solid #7fd6ff;background:conic-gradient(#7fd6ff var(--d,100%),#2a3340 0);display:none;align-items:center;justify-content:center;touch-action:none}
+#dash.on{display:flex}
+#dash span{background:#1d2630;color:#bfe8ff;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1;font-size:14px}
 #toast{position:absolute;left:50%;top:24%;transform:translateX(-50%);width:86%;text-align:center;padding:10px 12px;background:#1d1626ee;border:2px solid var(--acc);display:none;pointer-events:none}
 #toast.on{display:block;animation:pop .25s ease-out}
 #toast b{display:block;font-size:20px;color:var(--acc);font-weight:400}
@@ -92,6 +95,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </div>
 <div id="dls"></div>
 <button id="sp" aria-label="특수기"><span id="spl">특수기</span></button>
+<button id="dash" aria-label="회피"><span>회피</span></button>
 <div id="toast"></div>
 
 <div id="ov-title" class="ov on">
@@ -254,6 +258,7 @@ function fit(){
 }
 addEventListener('resize',fit);
 function rnd(a,b){return a+Math.random()*(b-a)}
+function vib(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(_){}}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function getFloor(){
  const key=region+':'+LH;
@@ -283,7 +288,7 @@ function startRun(w){
  const M=codex.meta||{};
  P.mh+=(M.vit||0)*8;P.hp=P.mh;P.spd*=1+(M.spd||0)*0.04;metaPow=(M.pow||0);gold=(M.gold||0)*15;
  codex.runs++;saveCx();
- showOv(null);$('hud').classList.add('on');$('sp').classList.add('on');
+ showOv(null);$('hud').classList.add('on');$('sp').classList.add('on');$('dash').classList.add('on');
  $('spl').innerHTML=weapon==='dag'?'칼날<br>회오리':weapon==='great'?'대지<br>가르기':weapon==='wand'?'다중<br>유도':'연발<br>사격';
  st='play';newRoom();
 }
@@ -401,7 +406,7 @@ function die(e,o){
 }
 function hurt(d,sx,sy){
  if(P.iT>0||st!=='play')return;
- P.hp-=d;P.iT=0.8;shake=3;stop=0.06;num(P.x,P.y-12,d,'#ff3b3b');
+ P.hp-=d;P.iT=0.8;shake=3;stop=0.06;num(P.x,P.y-12,d,'#ff3b3b');vib(25);
  const a=Math.atan2(P.y-sy,P.x-sx);P.x+=Math.cos(a)*6;P.y+=Math.sin(a)*6;
  if(P.hp<=0){P.hp=0;end(false)}
 }
@@ -418,9 +423,11 @@ function dodge(dx,dy){
  if(Math.abs(P.dx)>0.2)P.face=P.dx>0?1:-1;
  if(owned.shadow)P.shadowN=3;
  if(owned.feather)zap(P.x,P.y,nearest(P.x,P.y,70,3),8*owned.feather);
+ vib(12);
 }
 function special(){
  if(st!=='play'||!P||P.spCd>0)return;
+ vib(18);
  if(weapon==='dag'){P.spCd=6;P.spin=0.6;P.spinTick=0}
  else if(weapon==='great'){
   P.spCd=7;ring(P.x,P.y,'#ffd27a',48);for(let i=0;i<14;i++)FX.push(part(P.x,P.y,'#ffd27a',0.4,70));
@@ -670,7 +677,7 @@ function end(win){
  codex.ash=(codex.ash||0)+earn;
  if(win){codex.wins++;codex.ascMax=Math.min(12,Math.max(codex.ascMax||0,asc+1))}
  saveCx();
- $('hud').classList.remove('on');$('sp').classList.remove('on');$('dls').innerHTML='';
+ $('hud').classList.remove('on');$('sp').classList.remove('on');$('dash').classList.remove('on');$('dls').innerHTML='';
  $('etitle').textContent=win?'던전 정복!':'쓰러졌다';
  $('esub').textContent=win?'세 지역의 수호자를 모두 쓰러뜨렸어요':`${RN[region-1]}에서 쓰러졌어요`;
  $('st1').textContent=fmt(runT);$('st2').textContent=kills;$('st3').textContent=room===4?`${region}-보스`:`${region}-${room}`;
@@ -773,6 +780,7 @@ function hud(){
  $('boss').classList.toggle('on',!!b);
  if(b){$('bhf').style.width=Math.max(0,100*b.hp/b.mh)+'%';$('bht').textContent=RN[region-1]+'의 수호자'}
  const cdMax=weapon==='dag'?6:7;$('sp').style.setProperty('--p',(P.spCd>0?100*(1-P.spCd/cdMax):100)+'%');
+ $('dash').style.setProperty('--d',(P.dodCd>0?100*(1-P.dodCd/0.7):100)+'%');
  placeLabels();
 }
 let toastT=0;
@@ -802,6 +810,7 @@ function endJoy(ev){
 }
 stage.addEventListener('pointerup',endJoy);stage.addEventListener('pointercancel',endJoy);
 $('sp').addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();special()});
+$('dash').addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();if(P)dodge(P.ldx,P.ldy)});
 document.querySelectorAll('.weap button').forEach(b=>b.addEventListener('click',()=>startRun(b.dataset.w)));
 $('ascm').addEventListener('click',()=>{selAsc=Math.max(0,selAsc-1);updAsc()});
 $('ascp').addEventListener('click',()=>{selAsc=Math.min(codex.ascMax||0,selAsc+1);updAsc()});
