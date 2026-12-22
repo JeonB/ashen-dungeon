@@ -108,6 +108,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <button id="sp" aria-label="특수기"><span id="spl">특수기</span></button>
 <button id="dash" aria-label="회피"><span>회피</span></button>
 <div id="toast"></div>
+<div id="cctip"></div>
 
 <div id="ov-title" class="ov on">
   <h1>잿빛 던전<small>세로 한 손 액션 로그라이크 · 프로토타입</small></h1>
@@ -818,6 +819,7 @@ function showOv(id){document.querySelectorAll('.ov').forEach(o=>o.classList.togg
 /* ---------- 입력 ---------- */
 const joy={on:false,id:null,bx:0,by:0,sx:0,sy:0,x:0,y:0,t0:0};
 stage.addEventListener('pointerdown',ev=>{
+ if(tipT>0||$('cctip').classList.contains('on')){$('cctip').classList.remove('on');tipT=0}
  if(st==='pause'){st='play';showOv(null);return}
  if(st!=='play'||joy.on||ev.target.closest('button'))return;
  joy.on=true;joy.id=ev.pointerId;joy.bx=joy.sx=ev.clientX;joy.by=joy.sy=ev.clientY;joy.t0=performance.now();joy.x=joy.y=0;
@@ -839,6 +841,16 @@ function endJoy(ev){
 stage.addEventListener('pointerup',endJoy);stage.addEventListener('pointercancel',endJoy);
 $('sp').addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();special()});
 $('dash').addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();if(P)dodge(P.ldx,P.ldy)});
+let tipT=0;
+function showTip(id){const c=COMBOS.find(k=>k.id===id);const el=$('cctip');if(!c){el.classList.remove('on');return}
+ const a=tagLv[c.a]>0,b=tagLv[c.b]>0,on=comboOn[c.id];
+ const stat=on?'✓ 현재 발동 중':(a||b)?`한 속성만 더 모으면 발동 (${(a?TAGICON[c.b]+TAGS[c.b].n:TAGICON[c.a]+TAGS[c.a].n)} 필요)`:'두 속성 유물을 모으면 발동';
+ el.innerHTML=`<b>${c.n}</b> <i>(${TAGICON[c.a]}${TAGS[c.a].n} + ${TAGICON[c.b]}${TAGS[c.b].n})</i><br>${c.d}<br><i>${stat}</i>`;
+ el.classList.add('on');tipT=3.5;
+}
+$('combos').addEventListener('pointerdown',ev=>{const b=ev.target.closest('.cc');if(!b)return;ev.preventDefault();ev.stopPropagation();showTip(b.dataset.combo)});
+$('combos').addEventListener('mouseover',ev=>{const b=ev.target.closest('.cc');if(b){showTip(b.dataset.combo);tipT=0}});
+$('combos').addEventListener('mouseout',ev=>{if(ev.target.closest('.cc'))$('cctip').classList.remove('on')});
 document.querySelectorAll('.weap button').forEach(b=>b.addEventListener('click',()=>startRun(b.dataset.w)));
 $('ascm').addEventListener('click',()=>{selAsc=Math.max(0,selAsc-1);updAsc()});
 $('ascp').addEventListener('click',()=>{selAsc=Math.min(codex.ascMax||0,selAsc+1);updAsc()});
@@ -876,6 +888,7 @@ function loop(now){
  if(st==='play'&&P){if(stop>0)stop-=dt;else update(dt)}
  shake=Math.max(0,shake-dt*12);
  if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on')}
+ if(tipT>0){tipT-=dt;if(tipT<=0)$('cctip').classList.remove('on')}
  draw(now);
  hudAcc+=dt;if(hudAcc>0.08){hudAcc=0;hud()}
  requestAnimationFrame(loop);
