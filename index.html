@@ -291,7 +291,8 @@ function getFloor(){
 let st='title', weapon='dag', P=null, E=[], PB=[], EB=[], FX=[], TX=[], CL=[], LN=[], doors=[], HZ=[];
 let region=1, room=1, nextTag=null, owned={}, tagLv={}, comboOn={}, runT=0, kills=0, shake=0, stop=0, hitCount=0, cleared=false, clearT=0, newRel=0, newCmb=0;
 let asc=0, selAsc=0;
-let roomKind='fight', waveN=0, waveMax=0, waveSize=0, gold=0, choices=null;
+let roomKind='fight', gold=0, choices=null;
+let killQuota=0, roomKills=0, spawnCap=0, spawnCd=0, streaming=false, roomMode=null;
 const keys={};
 
 function startRun(w){
@@ -318,23 +319,27 @@ function spawnWave(n,r,mode){
 }
 function newRoom(){
  E=[];PB=[];EB=[];FX=[];TX=[];CL=[];LN=[];doors=[];HZ=[];$('dls').innerHTML='';cleared=false;
- waveN=0;waveMax=0;waveSize=0;roomKind='fight';choices=null;
+ killQuota=0;roomKills=0;spawnCd=0;streaming=false;roomMode=null;roomKind='fight';choices=null;
  P.x=LW/2;P.y=LH-30;
  const r=region,k=room;
- if(k===4){addE('boss',LW/2,RY0+46)}
+ if(k===4){streaming=false;killQuota=1;addE('boss',LW/2,RY0+46)}
  else{
   const kinds=['fight','fight','fight','elite','wave','treasure','altar','shop'];
   roomKind=kinds[(Math.random()*kinds.length)|0];
-  const baseN=3+k+2*(r-1);
-  if(roomKind==='wave'){waveMax=3;waveN=1;waveSize=Math.max(2,Math.ceil(baseN*0.6));spawnWave(waveSize,r)}
-  else if(roomKind==='treasure'){spawnWave(2,r,'guard')}
-  else if(roomKind==='elite'){spawnWave(Math.max(2,baseN-2),r,'elite')}
-  else if(roomKind==='altar'||roomKind==='shop'){/* 비전투 방 */}
-  else spawnWave(baseN,r);
+  const oldBase=3+k+2*(r-1),af=1+0.12*asc;
+  if(roomKind==='treasure'){streaming=false;roomMode='guard';killQuota=2;spawnWave(2,r,'guard')}
+  else if(roomKind==='altar'||roomKind==='shop'){streaming=false;killQuota=0}
+  else{
+   streaming=true;
+   if(roomKind==='elite'){roomMode='elite';killQuota=Math.round(oldBase*3*af);spawnCap=12+2*r}
+   else if(roomKind==='wave'){roomMode=null;killQuota=Math.round(oldBase*8*af);spawnCap=24+4*r}
+   else{roomMode=null;killQuota=Math.round(oldBase*6*af);spawnCap=16+3*r}
+   spawnWave(Math.min(spawnCap,8),r,roomMode);
+  }
   if(roomKind==='fight'||roomKind==='elite'||roomKind==='wave'){
-   const nb=(Math.random()*2.3)|0;
+   const nb=1+((Math.random()*3)|0);
    for(let i=0;i<nb;i++)HZ.push({t:'barrel',x:rnd(24,LW-24),y:rnd(RY0+22,LH-44),r:5,hp:12});
-   if(Math.random()<0.4)HZ.push({t:'spike',x:rnd(26,LW-26),y:rnd(RY0+26,LH-46),r:9,ph:Math.random()*2,on:0,pt:0});
+   if(Math.random()<0.5)HZ.push({t:'spike',x:rnd(26,LW-26),y:rnd(RY0+26,LH-46),r:9,ph:Math.random()*2,on:0,pt:0});
   }
  }
  const sub=k===4?'보스를 쓰러뜨리세요':((roomKind!=='fight'?KIND[roomKind]+' · ':'')+(nextTag?`${TAGS[nextTag].n} 유물 우대`:'적을 처치하세요'));
@@ -399,7 +404,7 @@ function hit(e,d,o){
  if(e.hp<=0)die(e,o);
 }
 function die(e,o){
- kills++;gold+=1+((codex.meta||{}).luck||0)+(e.elite?4:0);stop=Math.max(stop,0.035);
+ kills++;roomKills++;gold+=1+((codex.meta||{}).luck||0)+(e.elite?4:0);stop=Math.max(stop,0.035);
  for(let i=0;i<10;i++)FX.push(part(e.x,e.y,e.t==='boss'?'#ffb347':'#d9c7a7',0.5,55));
  if(e.elite){
   for(let i=0;i<12;i++)FX.push(part(e.x,e.y,'#ffcf6b',0.5,65));
@@ -604,10 +609,14 @@ function update(dt){
  if(inG){P.gt=(P.gt||0)+dt;if(P.gt>=0.6){P.gt=0;P.hp-=4;num(P.x,P.y-12,4,'#6fdc5a');shake=Math.max(shake,1);if(P.hp<=0){P.hp=0;end(false)}}}else P.gt=0;
  for(const l of LN)l.t-=dt;LN=LN.filter(l=>l.t>0);
  /* 클리어 */
- if(!cleared&&E.length===0){
-  if(waveMax>0&&waveN<waveMax){waveN++;spawnWave(waveSize,region);toast(`웨이브 ${waveN} / ${waveMax}`,'',1)}
-  else{cleared=true;EB=[];clearT=0.6}
+ if(streaming&&!cleared){
+  const remain=killQuota-roomKills;
+  if(remain-E.length>0&&E.length<spawnCap){
+   spawnCd-=dt;
+   if(spawnCd<=0){spawnCd=0.4+Math.random()*0.3;const want=Math.min(2+((Math.random()*3)|0),remain-E.length,spawnCap-E.length);if(want>0)spawnWave(want,region,roomMode)}
+  }
  }
+ if(!cleared&&roomKills>=killQuota&&E.length===0){cleared=true;EB=[];clearT=0.6}
  if(cleared&&clearT>0){clearT-=dt;if(clearT<=0){if(room===4&&region===3)end(true);else if(roomKind==='altar')openAltar();else if(roomKind==='shop')openShop();else openReward()}}
 }
 
@@ -796,7 +805,7 @@ function fmt(t){const s=Math.floor(t);return String(Math.floor(s/60)).padStart(2
 let hudAcc=0,tagHtml='',comboHtml='';
 function hud(){
  if(!P||st==='title')return;
- $('loc').textContent=`${RN[region-1]} ${region}-${room===4?'보스':room}`+(asc>0?` · 심연${asc}`:'');
+ $('loc').textContent=`${RN[region-1]} ${region}-${room===4?'보스':room}`+(asc>0?` · 심연${asc}`:'')+(streaming&&!cleared?` · 남은 ${Math.max(0,killQuota-roomKills)}`:'');
  $('time').textContent=fmt(runT);
  $('gold').textContent=gold>0?('금 '+gold):'';
  $('hpf').style.width=Math.max(0,100*P.hp/P.mh)+'%';$('hpt').textContent=`${Math.ceil(P.hp)} / ${P.mh}`;
