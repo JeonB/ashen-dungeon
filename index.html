@@ -248,9 +248,12 @@ const SP={
  bat:mk(["k.........k","kk..kkk..kk","kWk.kWk.kWk","kWWkWeWkWWk",".kWWWWWWWk.","..kkWWWkk..","....k.k...."],{k:K,W:'#6a4a8e',e:'#ffe14d'}),
  caster:mk(["...kkkkk...","..kPPPPPk..",".kPkBBBkPk.",".kPBeBeBPk.","..kBBBBBk..",".kPPkBkPPk.","kPPPPPPPPPk",".kPPPPPPPk.","..kPk.kPk..","..kk...kk.."],{k:K,P:'#3c5aa6',B:'#e8e0cf',e:'#7fd6ff'}),
  spore:mk(["...kkkkk...",".kkGGGGGkk.",".kGsGGGsGk.","kGGGGGGGGGk","kGGeGGGeGGk","kGGGGGGGGGk",".kGGdddGGk.",".kkGGGGGkk.","...k...k..."],{k:K,G:'#6a9a4a',s:'#9fd36a',d:'#3e5e2e',e:'#c8ff8a'}),
+ slime:mk(["..kkkkkk..",".kSSSSSSk.","kSSSSSSSSk","kSeSSSSeSk","kSSSSSSSSk","kSSSSSSSSk",".kSSSSSSk.","k.kk.kk.k"],{k:K,S:'#4fb0a0',e:'#eaffff'}),
+ archer:mk(["..kkkk..",".kBBBBk.",".kBeBBk.",".kBBBBk.","kkBBBBkk","kAkBBkAk",".kBBBBk.",".kk..kk."],{k:K,B:'#d8d2c0',e:'#ff5c5c',A:'#8a6b3f'}),
+ runner:mk([".kkk.","kRRRk","kReRk","kRRRk","k.k.k"],{k:K,R:'#c0432f',e:'#ffd24d'}),
  boss:mk(["......kkkkkkkk......","....kkOOOOOOOOkk....","...kOOOOOOOOOOOOk...","..kOOkkkOOOOkkkOOk..","..kOkeeekOOkeeekOk..","..kOkeeekOOkeeekOk..","..kOOkkkOOOOkkkOOk..","..kOOOOOOkkOOOOOOk..","...kOOOOkkkkOOOOk...","...kOkTkTkTkTkOk....","....kOOOOOOOOOOk....","..kkMMkOOOOOOkMMkk..",".kMMMMkkOOOOkkMMMMk.","kMMMMk..kkkk..kMMMMk",".kkkk..........kkkk."],{k:K,O:'#b8a88a',e:'#ff4f2f',T:'#f3ead8',M:'#6b4a3a'})
 };
-const ED={ghoul:{r:5,hp:20,spd:26,dmg:8},bat:{r:4,hp:11,spd:46,dmg:6},caster:{r:5,hp:16,spd:18,dmg:8},spore:{r:6,hp:26,spd:14,dmg:7},boss:{r:11,hp:260,spd:22,dmg:12}};
+const ED={ghoul:{r:5,hp:20,spd:26,dmg:8},bat:{r:4,hp:11,spd:46,dmg:6},caster:{r:5,hp:16,spd:18,dmg:8},spore:{r:6,hp:26,spd:14,dmg:7},slime:{r:6,hp:22,spd:18,dmg:6},archer:{r:5,hp:12,spd:16,dmg:7},runner:{r:3,hp:6,spd:70,dmg:5},boss:{r:11,hp:260,spd:22,dmg:12}};
 const AFFIX={shield:{n:'보호막',c:'#9fd0ff'},haste:{n:'신속',c:'#ffd24d'},regen:{n:'재생',c:'#8ef0a0'},explode:{n:'폭발',c:'#ff8a3a'},split:{n:'분열',c:'#c98bff'},blink:{n:'점멸',c:'#dfe6f0'}};
 const AK=Object.keys(AFFIX);
 const KIND={elite:'정예 방',wave:'웨이브 방',treasure:'보물 방',altar:'제단',shop:'상인'};
@@ -307,7 +310,7 @@ function startRun(w){
  st='play';newRoom();
 }
 function spawnWave(n,r,mode){
- const types=r===1?['ghoul','ghoul','bat']:r===2?['ghoul','bat','caster','spore']:['bat','caster','ghoul','caster','spore'];
+ const types=r===1?['ghoul','ghoul','bat','slime','runner']:r===2?['ghoul','bat','caster','spore','slime','archer','runner']:['bat','caster','ghoul','caster','spore','archer','runner','slime'];
  for(let i=0;i<n;i++){
   const et=types[(Math.random()*types.length)|0];
   let aff=null;
@@ -417,6 +420,7 @@ function die(e,o){
   for(const t of E){if(t!==e&&alive(t)&&Math.hypot(t.x-e.x,t.y-e.y)<30)t.poi=Math.min(maxPoi(),t.poi+2)}
   if(P&&P.hp>0&&P.iT<=0&&Math.hypot(P.x-e.x,P.y-e.y)<26)hurt(5,e.x,e.y);
  }
+ if(e.t==='slime'&&!e.mini){addE('slime',e.x-6,e.y,null,1);addE('slime',e.x+6,e.y,null,1);ring(e.x,e.y,'#4fb0a0',16)}
  if(comboOn.rupture&&o&&o.crit&&e.burn>0)boom(e.x,e.y,28,Math.round(10+2*region),'#ff7a2f',e);
  if(owned.fuse)boom(e.x,e.y,18,8*owned.fuse,'#ff7a2f',e);
  if(comboOn.plague&&o.crit&&e.poi>0){nearest(e.x,e.y,45,3,e).forEach(t=>{t.poi=Math.min(maxPoi(),t.poi+e.poi)});ring(e.x,e.y,'#6fdc5a',45)}
@@ -587,6 +591,19 @@ function update(dt){
   else if(e.t==='spore'){
    /* 포자: 느리게 떠다니며 접근, 처치 시 유독 가스 폭발 */
    e.ph+=dt*2;const bob=Math.sin(e.ph)*0.3;vx=(dx/dd-dy/dd*bob)*e.spd;vy=(dy/dd+dx/dd*bob)*e.spd;
+  }
+  else if(e.t==='slime'){
+   /* 슬라임: 느린 추격, 처치 시 둘로 분열 */
+   e.ph+=dt*4;const sq=1+Math.sin(e.ph)*0.08;vx=dx/dd*e.spd*sq;vy=dy/dd*e.spd*sq;
+  }
+  else if(e.t==='archer'){
+   /* 궁수: 거리 유지하며 빠른 조준 사격 */
+   const s=dd<58?-0.6:dd>122?0.5:0;vx=dx/dd*e.spd*s;vy=dy/dd*e.spd*s;
+   e.cd-=dt;if(e.cd<=0){e.cd=1.6;shoot(e.x,e.y,Math.atan2(dy,dx),92,e.dmg)}
+  }
+  else if(e.t==='runner'){
+   /* 벌레: 매우 빠르고 지그재그로 돌진 */
+   e.ph+=dt*11;const w=Math.sin(e.ph)*0.55;vx=(dx/dd-dy/dd*w)*e.spd;vy=(dy/dd+dx/dd*w)*e.spd;
   }
   else if(e.t==='boss'){bossAI(e,dt,dx,dy,dd);vx=e.vx;vy=e.vy}
   e.x+=vx*sm*dt;e.y+=vy*sm*dt;clampE(e);
