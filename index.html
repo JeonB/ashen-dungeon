@@ -747,6 +747,15 @@ function spr(s,x,y,flip,white){
  if(flip){ctx.save();ctx.translate(px+s.W,py);ctx.scale(-1,1);ctx.drawImage(img,0,0);ctx.restore()}
  else ctx.drawImage(img,px,py);
 }
+function pTier(){let n=0;for(const k in owned)n+=owned[k];return Math.min(4,Math.floor(n/3))}
+function domCol(){let best=null,bv=0;for(const t of TK)if((tagLv[t]||0)>bv){bv=tagLv[t];best=t}return best?TAGS[best].c:'#cfc6ff'}
+function drawWeapon(g,dcol){
+ const f=P.face>0?1:-1;
+ if(weapon==='gun'){const len=4+g;ctx.fillStyle='#c9c2b0';ctx.fillRect(Math.round(P.x+(f>0?4:-4-len)),Math.round(P.y+1),len,2);if(g>0){ctx.globalAlpha=0.5+0.1*g;ctx.fillStyle=dcol;ctx.fillRect(Math.round(P.x+(f>0?4+len:-5-len)),Math.round(P.y),2,2);ctx.globalAlpha=1}}
+ else if(weapon==='great'){const bl=8+g*2,w=2+(g>=3?1:0);if(g>0){ctx.globalAlpha=0.35+0.12*g;ctx.fillStyle=dcol;ctx.fillRect(Math.round(P.x+(f>0?5:-7))-1,Math.round(P.y-bl+4),w+2,bl);ctx.globalAlpha=1}ctx.fillStyle='#d7dbe6';ctx.fillRect(Math.round(P.x+(f>0?5:-7)),Math.round(P.y-bl+4),w,bl);ctx.fillStyle='#8a6b3f';ctx.fillRect(Math.round(P.x+(f>0?5:-7)),Math.round(P.y+3),2,2)}
+ else if(weapon==='wand'){const ts=3+(g>=2?1:0)+(g>=4?1:0);ctx.fillStyle='#6b4a8f';ctx.fillRect(Math.round(P.x+(f>0?5:-6)),Math.round(P.y-4),1,7);if(g>0){ctx.globalAlpha=0.3+0.1*g;ctx.fillStyle=dcol;ctx.beginPath();ctx.arc(P.x+(f>0?5:-5),P.y-6,ts+1+g,0,6.283);ctx.fill();ctx.globalAlpha=1}ctx.fillStyle=g>0?dcol:'#c79bff';ctx.fillRect(Math.round(P.x+(f>0?4:-6)),Math.round(P.y-6-(ts-3)),ts,ts)}
+ else{const bl=4+(g>=2?1:0)+(g>=4?1:0);ctx.fillStyle='#e8e0cf';ctx.fillRect(Math.round(P.x+(f>0?5:-6)),Math.round(P.y),1,bl);ctx.fillRect(Math.round(P.x+(f>0?-6:5)),Math.round(P.y+1),1,bl-1);if(g>0){ctx.globalAlpha=0.5;ctx.fillStyle=dcol;ctx.fillRect(Math.round(P.x+(f>0?5:-6)),Math.round(P.y-1),1,1);ctx.globalAlpha=1}}
+}
 function draw(now){
  const sx=shake>0?Math.round((Math.random()-0.5)*shake*2):0,sy=shake>0?Math.round((Math.random()-0.5)*shake*2):0;
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#08060c';ctx.fillRect(0,0,LW,LH);
@@ -774,13 +783,14 @@ function draw(now){
  for(const o of list){
   ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(Math.round(o.x-o.r),Math.round(o.y+o.r*(o===P?1.1:0.9)),o.r*2,2);
   if(o===P){
+   const tier=pTier(),dcol=domCol();
+   if(tier>0){ctx.globalAlpha=0.13+0.05*tier+0.04*Math.sin(tt*4);ctx.fillStyle=dcol;ctx.beginPath();ctx.arc(P.x,P.y,P.r+2+tier*1.6,0,6.283);ctx.fill();ctx.globalAlpha=1}
    if(P.iT>0&&P.dodT<=0&&((now/70)|0)%2)continue;
    if(P.dodT>0)ctx.globalAlpha=0.6;
-   spr(SP.player,P.x,P.y-1,P.face<0,false);ctx.globalAlpha=1;
-   if(weapon==='gun'){ctx.fillStyle='#c9c2b0';ctx.fillRect(Math.round(P.x+(P.face>0?4:-8)),Math.round(P.y+1),4,2)}
-   else if(weapon==='great'){ctx.fillStyle='#d7dbe6';ctx.fillRect(Math.round(P.x+(P.face>0?5:-7)),Math.round(P.y-5),2,9);ctx.fillStyle='#8a6b3f';ctx.fillRect(Math.round(P.x+(P.face>0?5:-7)),Math.round(P.y+3),2,2)}
-   else if(weapon==='wand'){ctx.fillStyle='#6b4a8f';ctx.fillRect(Math.round(P.x+(P.face>0?5:-6)),Math.round(P.y-4),1,7);ctx.fillStyle='#c79bff';ctx.fillRect(Math.round(P.x+(P.face>0?4:-6)),Math.round(P.y-6),3,3)}
-   else{ctx.fillStyle='#e8e0cf';ctx.fillRect(Math.round(P.x+(P.face>0?5:-6)),Math.round(P.y),1,4);ctx.fillRect(Math.round(P.x+(P.face>0?-6:5)),Math.round(P.y+1),1,3)}
+   spr(SP.player,P.x,P.y-1,P.face<0,false);
+   if(tier>=3){ctx.fillStyle=dcol;ctx.fillRect(Math.round(P.x-3),Math.round(P.y-9),1,2);ctx.fillRect(Math.round(P.x),Math.round(P.y-10),1,3);ctx.fillRect(Math.round(P.x+2),Math.round(P.y-9),1,2)}
+   ctx.globalAlpha=1;
+   drawWeapon(tier,dcol);
    continue;
   }
   const e=o;
