@@ -456,17 +456,17 @@ function dodge(dx,dy){
 function special(){
  if(st!=='play'||!P||P.spCd>0)return;
  vib(18);
- if(weapon==='dag'){P.spCd=6;P.spin=0.6;P.spinTick=0}
+ if(weapon==='dag'){P.spCd=3.5;P.spin=0.6;P.spinTick=0}
  else if(weapon==='great'){
-  P.spCd=7;ring(P.x,P.y,'#ffd27a',48);for(let i=0;i<14;i++)FX.push(part(P.x,P.y,'#ffd27a',0.4,70));
+  P.spCd=4.5;ring(P.x,P.y,'#ffd27a',48);for(let i=0;i<14;i++)FX.push(part(P.x,P.y,'#ffd27a',0.4,70));
   nearest(P.x,P.y,48,20).forEach(e=>{hit(e,24+4*(owned.heavy||0));const a=Math.atan2(e.y-P.y,e.x-P.x);if(e.t!=='boss'){e.x+=Math.cos(a)*10;e.y+=Math.sin(a)*10}});shake=4;
  }
  else if(weapon==='wand'){
-  P.spCd=7;const e=nearestOne(P.x,P.y,220);const a=e?Math.atan2(e.y-P.y,e.x-P.x):Math.atan2(P.ldy,P.ldx);
+  P.spCd=4;const e=nearestOne(P.x,P.y,220);const a=e?Math.atan2(e.y-P.y,e.x-P.x):Math.atan2(P.ldy,P.ldx);
   for(let i=0;i<5;i++){const aa=a+(i-2)*0.35;PB.push({x:P.x,y:P.y-2,vx:Math.cos(aa)*160,vy:Math.sin(aa)*160,d:9,pr:owned.seeker||0,big:true,six:false,home:1,hl:[]})}shake=2;
  }
  else{
-  P.spCd=7;const e=nearestOne(P.x,P.y,220);const a=e?Math.atan2(e.y-P.y,e.x-P.x):Math.atan2(P.ldy,P.ldx);
+  P.spCd=4;const e=nearestOne(P.x,P.y,220);const a=e?Math.atan2(e.y-P.y,e.x-P.x):Math.atan2(P.ldy,P.ldx);
   for(let i=0;i<6;i++){const aa=a+(i-2.5)*0.13;PB.push({x:P.x,y:P.y-2,vx:Math.cos(aa)*240,vy:Math.sin(aa)*240,d:9,pr:1,big:true,six:false,hl:[]})}
   shake=2;
  }
@@ -799,12 +799,14 @@ function drawWeapon(g,dcol){
   R(2,0,w+6,1,'#e6c789');
   OL(6,2,w-2,5,'#8a6b3f');             // 긴 손잡이
   R(5,7,w,1,'#caa15e');                // 폼멜
+  OL(5,0,3,2,'#f0c8a0');R(5,0,3,1,'#ffdcb0'); // 쥔 손
   if(g>0)R(6,-bl+1,w-2,2,dcol);        // 속성 광
   if(g>=3){R(6,-bl+4,1,1,'#fff');R(7,-bl+8,1,1,'#fff')}
  } else if(weapon==='wand'){
   const ts=4+g,cx=6,cy=-9,hh=(ts/2)|0;
   OL(5,-6,2,12,'#6b4a8f');             // 지팡이대
   R(5,-6,1,12,'#8a63b5');
+  OL(4,1,3,2,'#f0c8a0');R(4,1,3,1,'#ffdcb0'); // 쥔 손
   R(cx-hh-1,cy,1,2,'#cbb86a');R(cx+hh,cy,1,2,'#cbb86a'); // 금속 발톱
   if(g>0)gl(cx,cy,ts+2+g,dcol,0.24+0.06*g);             // 오브 광
   OL(cx-hh,cy-hh,ts,ts,g>0?dcol:'#c79bff');             // 오브
@@ -820,8 +822,10 @@ function drawWeapon(g,dcol){
   OL(3,0,6,1,'#caa15e');               // 가드
   OL(5,1,2,3,'#8a6b3f');               // 손잡이
   R(5,4,2,1,'#caa15e');                // 폼멜
+  OL(4,0,3,2,'#f0c8a0');R(4,0,3,1,'#ffdcb0'); // 쥔 손(주)
   OL(-7,-4,2,5,'#cdd2dc');             // 보조 단검
   R(-7,1,2,2,'#8a6b3f');
+  OL(-8,-1,3,2,'#f0c8a0');             // 쥔 손(보조)
   if(g>0)R(5,-bl,1,2,dcol);            // 날 끝 속성 광
   if(g>=3)R(6,-bl+2,1,1,'#fff');
  }
