@@ -121,7 +121,7 @@ function runOne(weapon,asc,label){
 }
 
 const results=[];
-for(const w of ['dag','gun','great','wand']) for(const asc of [0,3]){
+for(const w of ['dag','gun','great','wand','spear','bow']) for(const asc of [0,3]){
  const cx=T.codex(); cx.ascMax=Math.max(cx.ascMax||0,5);
  results.push(runOne(w,asc,`${w}@asc${asc}`));
 }

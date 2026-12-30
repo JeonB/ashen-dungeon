@@ -119,6 +119,8 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button data-w="gun"><b>리볼버</b><span>자동 조준 6연발<br>6번째 탄 관통 강화</span></button>
     <button data-w="great"><b>대검</b><span>느리고 묵직한 광역<br>특수기: 대지 가르기</span></button>
     <button data-w="wand"><b>유도봉</b><span>자동 유도 마력탄<br>특수기: 다중 유도</span></button>
+    <button data-w="spear"><b>장창</b><span>긴 사거리 찌르기 관통<br>특수기: 돌진 꿰뚫기</span></button>
+    <button data-w="bow"><b>장궁</b><span>관통 조준 사격<br>특수기: 부채꼴 연사</span></button>
   </div>
   <div id="ascsel"><button id="ascm" class="abtn" aria-label="심연 낮추기">−</button><span id="ascv">심연 0</span><button id="ascp" class="abtn" aria-label="심연 높이기">＋</button></div>
   <ul class="how">
@@ -185,6 +187,8 @@ const RELICS=[
  {id:'shadow',n:'그림자 발걸음',t:'crit',w:'dag',d:'회피 직후 3번의 공격은 확정 치명타 (쌍단검 전용)'},
  {id:'heavy',n:'파쇄추',t:null,w:'great',d:'대검 공격 피해 +4 (중첩, 대검 전용)'},
  {id:'seeker',n:'유도 룬',t:'bolt',w:'wand',d:'유도탄이 1회 관통 (중첩, 유도봉 전용)'},
+ {id:'pike',n:'미늘창',t:null,w:'spear',d:'장창 찌르기 피해 +2 (중첩, 장창 전용)'},
+ {id:'pierce',n:'꿰뚫는 촉',t:'crit',w:'bow',d:'화살 관통 +1 (중첩, 장궁 전용)'},
  {id:'heart',n:'거인의 심장',t:null,d:'최대 체력 +20, 체력 20 회복'},
  {id:'boots',n:'바람 장화',t:null,d:'이동 속도 +15%, 회피 대기시간 감소'}
 ];
@@ -302,13 +306,13 @@ const keys={};
 
 function startRun(w){
  weapon=w;asc=selAsc;
- P={x:LW/2,y:LH-34,r:5,hp:75,mh:75,spd:56,face:1,dodT:0,dodCd:0,dx:0,dy:-1,iT:0,buff:0,shadowN:0,atk:0,mag:6,shot:0,rel:0,spCd:0,spin:0,spinTick:0,ldx:0,ldy:-1};
+ P={x:LW/2,y:LH-34,r:5,hp:75,mh:75,spd:56,face:1,dodT:0,dodCd:0,dx:0,dy:-1,iT:0,buff:0,shadowN:0,atk:0,mag:6,shot:0,rel:0,spCd:0,spin:0,spinTick:0,ldx:0,ldy:-1,vx:0,vy:0,walkT:0,moving:false,thrust:0,bow:0};
  region=1;room=1;nextTag=null;owned={};tagLv={};comboOn={};runT=0;kills=0;newRel=0;newCmb=0;hitCount=0;gold=0;
  const M=codex.meta||{};
  P.mh+=(M.vit||0)*8;P.hp=P.mh;P.spd*=1+(M.spd||0)*0.04;metaPow=(M.pow||0);gold=(M.gold||0)*15;
  codex.runs++;saveCx();
  showOv(null);$('hud').classList.add('on');$('sp').classList.add('on');$('dash').classList.add('on');
- $('spl').innerHTML=weapon==='dag'?'칼날<br>회오리':weapon==='great'?'대지<br>가르기':weapon==='wand'?'다중<br>유도':'연발<br>사격';
+ $('spl').innerHTML={dag:'칼날<br>회오리',great:'대지<br>가르기',wand:'다중<br>유도',spear:'돌진<br>꿰뚫기',bow:'부채꼴<br>연사',gun:'연발<br>사격'}[weapon]||'연발<br>사격';
  st='play';newRoom();
 }
 function spawnWave(n,r,mode){
@@ -465,6 +469,16 @@ function special(){
   P.spCd=4;const e=nearestOne(P.x,P.y,220);const a=e?Math.atan2(e.y-P.y,e.x-P.x):Math.atan2(P.ldy,P.ldx);
   for(let i=0;i<5;i++){const aa=a+(i-2)*0.35;PB.push({x:P.x,y:P.y-2,vx:Math.cos(aa)*160,vy:Math.sin(aa)*160,d:9,pr:owned.seeker||0,big:true,six:false,home:1,hl:[]})}shake=2;
  }
+ else if(weapon==='spear'){
+  P.spCd=4.5;const e=nearestOne(P.x,P.y,220);const a=e?Math.atan2(e.y-P.y,e.x-P.x):Math.atan2(P.ldy,P.ldx);
+  P.dx=Math.cos(a);P.dy=Math.sin(a);P.dodT=0.24;P.iT=Math.max(P.iT,0.34);P.thrust=0.3;P.aimA=a;
+  nearest(P.x,P.y,46,24).forEach(t=>{const aa=Math.atan2(t.y-P.y,t.x-P.x);if(Math.cos(aa-a)>0.3){hit(t,20+3*(owned.pike||0));if(t.t!=='boss'){t.x+=Math.cos(a)*12;t.y+=Math.sin(a)*12}}});
+  ring(P.x,P.y,'#cfe0ff',30);shake=3;
+ }
+ else if(weapon==='bow'){
+  P.spCd=4;const e=nearestOne(P.x,P.y,240);const a=e?Math.atan2(e.y-P.y,e.x-P.x):Math.atan2(P.ldy,P.ldx);P.bow=0.2;P.aimA=a;
+  for(let i=0;i<5;i++){const aa=a+(i-2)*0.2;PB.push({x:P.x,y:P.y-2,vx:Math.cos(aa)*300,vy:Math.sin(aa)*300,d:11,pr:3+(owned.pierce||0),big:true,six:false,arrow:1,hl:[]})}shake=2;
+ }
  else{
   P.spCd=4;const e=nearestOne(P.x,P.y,220);const a=e?Math.atan2(e.y-P.y,e.x-P.x):Math.atan2(P.ldy,P.ldx);
   for(let i=0;i<6;i++){const aa=a+(i-2.5)*0.13;PB.push({x:P.x,y:P.y-2,vx:Math.cos(aa)*240,vy:Math.sin(aa)*240,d:9,pr:1,big:true,six:false,hl:[]})}
@@ -501,9 +515,16 @@ function update(dt){
  let my=joy.y+((keys.ArrowDown||keys.KeyS)?1:0)-((keys.ArrowUp||keys.KeyW)?1:0);
  let ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml;ml=1}
  if(ml<0.15){mx=0;my=0}else{P.ldx=mx/ml;P.ldy=my/ml;if(Math.abs(mx)>0.2)P.face=mx>0?1:-1}
- P.dodCd-=dt;P.iT-=dt;P.buff-=dt;P.spCd-=dt;P.atk-=dt;if(P.muz>0)P.muz-=dt;
- if(P.dodT>0){P.dodT-=dt;P.x+=P.dx*210*dt;P.y+=P.dy*210*dt;if(Math.random()<0.7)FX.push({x:P.x,y:P.y,vx:0,vy:0,t:0.2,c:'#8d7bd0'})}
- else{const sp=P.spd*(1+0.15*(owned.boots||0));P.x+=mx*sp*dt;P.y+=my*sp*dt}
+ P.dodCd-=dt;P.iT-=dt;P.buff-=dt;P.spCd-=dt;P.atk-=dt;if(P.muz>0)P.muz-=dt;if(P.thrust>0)P.thrust-=dt;if(P.bow>0)P.bow-=dt;
+ P.moving=ml>0.15&&P.dodT<=0;
+ if(P.dodT>0){P.dodT-=dt;P.x+=P.dx*210*dt;P.y+=P.dy*210*dt;P.vx=P.dx*210;P.vy=P.dy*210;if(Math.random()<0.7)FX.push({x:P.x,y:P.y,vx:0,vy:0,t:0.2,c:'#8d7bd0'})}
+ else{ /* 가감속으로 무게감 */
+  const sp=P.spd*(1+0.15*(owned.boots||0)),tvx=mx*sp,tvy=my*sp,k=Math.min(1,18*dt);
+  P.vx+=(tvx-P.vx)*k;P.vy+=(tvy-P.vy)*k;P.x+=P.vx*dt;P.y+=P.vy*dt;
+ }
+ if(P.moving){ /* 걷기 위상 + 발밑 먼지 */
+  P.walkT+=dt;const ph=(P.walkT*7)|0;if(ph!==P.lastStep){P.lastStep=ph;FX.push({x:P.x+(Math.random()-0.5)*5,y:P.y+P.r+1,vx:(Math.random()-0.5)*8,vy:-6,t:0.26,c:'#6a5f82'})}
+ }
  clampE(P);
  /* 문 */
  if(cleared&&doors.length&&P.y-P.r<=RY0+1){const d=doors.find(d=>Math.abs(P.x-d.x)<12);if(d){enterDoor(d);return}}
@@ -515,6 +536,12 @@ function update(dt){
   if(P.atk<=0){const e=nearestOne(P.x,P.y,P.r+16);if(e){P.atk=0.55;P.face=e.x>P.x?1:-1;FX.push({sl:2,x:P.x,y:P.y,a:Math.atan2(e.y-P.y,e.x-P.x),t:0.18});nearest(P.x,P.y,22,8).forEach(t=>{hit(t,14+4*(owned.heavy||0));const aa=Math.atan2(t.y-P.y,t.x-P.x);if(t.t!=='boss'){t.x+=Math.cos(aa)*5;t.y+=Math.sin(aa)*5}})}}
  }else if(weapon==='wand'){
   if(P.atk<=0){const e=nearestOne(P.x,P.y,120);if(e){P.atk=0.4;const a=Math.atan2(e.y-P.y,e.x-P.x);P.face=Math.cos(a)>0?1:-1;PB.push({x:P.x,y:P.y-2,vx:Math.cos(a)*170,vy:Math.sin(a)*170,d:8,pr:owned.seeker||0,big:false,six:false,home:1,hl:[]});FX.push(part(P.x,P.y-2,'#b48cff',0.1,20))}}
+ }else if(weapon==='spear'){
+  if(P.atk<=0){const e=nearestOne(P.x,P.y,P.r+30);if(e){P.atk=0.42;const a=Math.atan2(e.y-P.y,e.x-P.x);P.face=Math.cos(a)>0?1:-1;P.thrust=0.16;P.aimA=a;FX.push({sl:1,x:P.x,y:P.y,a,t:0.13});
+   nearest(P.x,P.y,34,5).forEach(t=>{const aa=Math.atan2(t.y-P.y,t.x-P.x);if(Math.cos(aa-a)>0.45){hit(t,11+2*(owned.pike||0));if(t.t!=='boss'){t.x+=Math.cos(a)*4;t.y+=Math.sin(a)*4}}})}}
+ }else if(weapon==='bow'){
+  if(P.atk<=0){const e=nearestOne(P.x,P.y,150);if(e){P.atk=0.5;const a=Math.atan2(e.y-P.y,e.x-P.x);P.face=Math.cos(a)>0?1:-1;P.bow=0.14;P.aimA=a;
+   PB.push({x:P.x,y:P.y-2,vx:Math.cos(a)*300,vy:Math.sin(a)*300,d:13,pr:2+(owned.pierce||0),big:true,six:false,arrow:1,hl:[]});FX.push(part(P.x+Math.cos(a)*6,P.y+Math.sin(a)*6-2,'#e8e0cf',0.1,24))}}
  }else{
   if(P.rel<=0&&P.mag<6&&cleared)P.rel=1.1;
   if(P.rel>0){P.rel-=dt;if(P.rel<=0){P.mag=6}}
@@ -540,7 +567,7 @@ function update(dt){
   if(h.t==='barrel'){
    if(h.chain>0){h.chain-=dt;if(h.chain<=0){blowBarrel(h);continue}}
    for(const b of PB){if(!b.dead&&Math.hypot(b.x-h.x,b.y-h.y)<h.r+2){b.dead=1;h.hp-=b.d;if(h.hp<=0){blowBarrel(h);break}}}
-   if(!h.dead&&weapon!=='gun'&&weapon!=='wand'&&P.atk>0.1&&Math.hypot(P.x-h.x,P.y-h.y)<P.r+14){h.hp-=10;if(h.hp<=0)blowBarrel(h)}
+   if(!h.dead&&weapon!=='gun'&&weapon!=='wand'&&weapon!=='bow'&&P.atk>0.1&&Math.hypot(P.x-h.x,P.y-h.y)<P.r+14){h.hp-=10;if(h.hp<=0)blowBarrel(h)}
   }else if(h.t==='spike'){
    h.ph+=dt;const on=(h.ph%2)>1.15;h.on=on?1:0;if(h.pt>0)h.pt-=dt;
    if(on){
@@ -797,6 +824,8 @@ function drawWeapon(g,dcol){
   R(6,-bl-1,w-2,1,OUT);                // 뾰족 끝
   OL(2,0,w+6,2,'#caa15e');             // 넓은 가드
   R(2,0,w+6,1,'#e6c789');
+  R(1,0,1,2,'#8a6b3f');R(w+8,0,1,2,'#8a6b3f'); // 퀼런(가드 뿔)
+  R(5+w/2|0,0,1,1,g>0?dcol:'#ff5c7a'); // 가드 보석
   OL(6,2,w-2,5,'#8a6b3f');             // 긴 손잡이
   R(5,7,w,1,'#caa15e');                // 폼멜
   OL(5,0,3,2,'#f0c8a0');R(5,0,3,1,'#ffdcb0'); // 쥔 손
@@ -809,9 +838,32 @@ function drawWeapon(g,dcol){
   OL(4,1,3,2,'#f0c8a0');R(4,1,3,1,'#ffdcb0'); // 쥔 손
   R(cx-hh-1,cy,1,2,'#cbb86a');R(cx+hh,cy,1,2,'#cbb86a'); // 금속 발톱
   if(g>0)gl(cx,cy,ts+2+g,dcol,0.24+0.06*g);             // 오브 광
-  OL(cx-hh,cy-hh,ts,ts,g>0?dcol:'#c79bff');             // 오브
-  R(cx-hh,cy-hh,1,1,'#ffffff');                          // 반짝
+  OL(cx-hh,cy-hh,ts,ts,g>0?dcol:'#c79bff');             // 오브(보석)
+  R(cx-hh,cy-hh,1,1,'#ffffff');R(cx-hh+1,cy-hh+1,1,1,'#ffffff'); // 대각 광택 패싯
+  ctx.globalAlpha=0.3;R(cx+hh-1,cy+hh-1,1,1,'#000');ctx.globalAlpha=1; // 하단 음영
   if(g>=3){const a=runT*3;R(cx+Math.round(Math.cos(a)*(ts+1)),cy+Math.round(Math.sin(a)*(ts+1)),1,1,'#fff')}
+ } else if(weapon==='spear'){
+  const th=(P.thrust||0)>0?Math.round(5*Math.min(1,P.thrust/0.16)):0;
+  const s0=3+th;                       // 창대 시작(찌를 때 앞으로)
+  if(g>0)gl(s0+11,-1,2+g*0.8,dcol,0.18+0.05*g);  // 창끝 오라
+  OL(s0,-1,11,1,'#7a5a34');            // 긴 창대
+  OL(s0+10,-2,3,3,'#d7dbe6');          // 창날 밑동
+  R(s0+12,-1,2,1,'#eef0f6');           // 날
+  R(s0+14,-1,1,1,OUT);                 // 뾰족 끝
+  R(s0+10,-2,1,3,'#9fa6b8');           // 날 음영
+  R(s0-1,-1,1,1,'#caa15e');            // 자루 끝 장식
+  if(g>0)R(s0+10,-1,3,1,dcol);         // 속성 광
+  OL(2,-2,2,3,'#f0c8a0');R(2,-2,2,1,'#ffdcb0'); // 쥔 손(고정)
+ } else if(weapon==='bow'){
+  const dr=(P.bow||0)>0?1:0;
+  if(g>0)gl(5,-1,2+g*0.7,dcol,0.16+0.05*g);
+  R(4,-6,1,2,'#8a6b3f');R(5,-4,1,3,'#8a6b3f');R(5,1,1,3,'#8a6b3f');R(4,4,1,2,'#8a6b3f'); // 곡선 활대
+  R(5,-1,1,2,'#a07a44');               // 중앙 그립
+  R(3,-6,1,1,OUT);R(3,5,1,1,OUT);      // 끝 외곽
+  ctx.strokeStyle='#d8d2c0';ctx.globalAlpha=0.9;ctx.beginPath();const sx=fwd(4);ctx.moveTo(sx,Y-6);ctx.lineTo(fwd(dr?5:2),Y);ctx.lineTo(sx,Y+6);ctx.stroke();ctx.globalAlpha=1; // 시위
+  if(!dr){R(2,-1,6,1,'#8a6b3f');R(7,-1,2,1,g>0?dcol:'#e8e0cf')} // 나콘 화살
+  OL(4,-1,2,2,'#f0c8a0');              // 쥔 손
+  if(g>0)R(5,-4,1,1,dcol);
  } else {
   const bl=8+g;
   if(g>0)gl(6,-bl/2,2.5+g*0.9,dcol,0.2+0.05*g);         // 날 오라
@@ -819,7 +871,9 @@ function drawWeapon(g,dcol){
   R(5,-bl,1,bl-1,'#ffffff');           // 하이라이트
   R(6,-bl+1,1,bl-1,'#aeb6c6');         // 음영
   R(5,-bl-1,2,1,OUT);                  // 뾰족 끝
+  R(7,-bl+3,1,1,OUT);R(7,-bl+5,1,1,OUT); // 톱니(세레이션)
   OL(3,0,6,1,'#caa15e');               // 가드
+  R(2,0,1,1,'#e6c789');R(8,0,1,1,'#e6c789'); // 가드 끝 장식
   OL(5,1,2,3,'#8a6b3f');               // 손잡이
   R(5,4,2,1,'#caa15e');                // 폼멜
   OL(4,0,3,2,'#f0c8a0');R(4,0,3,1,'#ffdcb0'); // 쥔 손(주)
@@ -860,11 +914,14 @@ function draw(now){
    const tier=pTier(),dcol=domCol();
    if(tier>0){ctx.globalAlpha=0.13+0.05*tier+0.04*Math.sin(tt*4);ctx.fillStyle=dcol;ctx.beginPath();ctx.arc(P.x,P.y,P.r+2+tier*1.6,0,6.283);ctx.fill();ctx.globalAlpha=1}
    if(P.iT>0&&P.dodT<=0&&((now/70)|0)%2)continue;
+   const bob=P.moving?(Math.sin(P.walkT*15)>0?-1:0):0; // 걷기 바운스
+   P.y+=bob;
    if(P.dodT>0)ctx.globalAlpha=0.6;
    spr(SP.player,P.x,P.y-1,P.face<0,false);
    if(tier>=3){ctx.fillStyle=dcol;ctx.fillRect(Math.round(P.x-3),Math.round(P.y-9),1,2);ctx.fillRect(Math.round(P.x),Math.round(P.y-10),1,3);ctx.fillRect(Math.round(P.x+2),Math.round(P.y-9),1,2)}
    ctx.globalAlpha=1;
    drawWeapon(tier,dcol);
+   P.y-=bob;
    continue;
   }
   const e=o;
@@ -885,7 +942,9 @@ function draw(now){
   if(e.t!=='boss'&&e.hp<e.mh){ctx.fillStyle='#000';ctx.fillRect(Math.round(e.x-6),Math.round(e.y+e.r+3),12,2);ctx.fillStyle='#e0453a';ctx.fillRect(Math.round(e.x-6),Math.round(e.y+e.r+3),Math.max(1,Math.round(12*e.hp/e.mh)),2)}
  }
  /* 탄 */
- for(const b of PB){ctx.fillStyle=b.big?'#ffb347':'#ffe9b8';const s=b.big?3:2;ctx.fillRect(Math.round(b.x-s/2),Math.round(b.y-s/2),s,s)}
+ for(const b of PB){
+  if(b.arrow){const an=Math.atan2(b.vy,b.vx);ctx.save();ctx.translate(Math.round(b.x),Math.round(b.y));ctx.rotate(an);ctx.fillStyle='#8a6b3f';ctx.fillRect(-4,0,7,1);ctx.fillStyle='#e8e0cf';ctx.fillRect(3,-1,3,3);ctx.fillStyle='#cfc6ff';ctx.fillRect(-4,-1,1,3);ctx.restore();continue}
+  ctx.fillStyle=b.big?'#ffb347':'#ffe9b8';const s=b.big?3:2;ctx.fillRect(Math.round(b.x-s/2),Math.round(b.y-s/2),s,s)}
  for(const b of EB){ctx.fillStyle='#ff4f6d';ctx.fillRect(Math.round(b.x-2),Math.round(b.y-2),4,4);ctx.fillStyle='#ffd0d8';ctx.fillRect(Math.round(b.x-1),Math.round(b.y-1),2,2)}
  /* 이펙트 */
  for(const f of FX){
@@ -920,7 +979,7 @@ function hud(){
  const b=E.find(e=>e.t==='boss');
  $('boss').classList.toggle('on',!!b);
  if(b){$('bhf').style.width=Math.max(0,100*b.hp/b.mh)+'%';$('bht').textContent=RN[region-1]+'의 수호자'}
- const cdMax=weapon==='dag'?6:7;$('sp').style.setProperty('--p',(P.spCd>0?100*(1-P.spCd/cdMax):100)+'%');
+ const cdMax={dag:3.5,great:4.5,wand:4,spear:4.5,bow:4,gun:4}[weapon]||4;$('sp').style.setProperty('--p',(P.spCd>0?100*(1-P.spCd/cdMax):100)+'%');
  $('dash').style.setProperty('--d',(P.dodCd>0?100*(1-P.dodCd/0.7):100)+'%');
  placeLabels();
 }
