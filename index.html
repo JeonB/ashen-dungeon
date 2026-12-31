@@ -73,7 +73,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .proto{font-size:13px;color:#7d7389;margin:0}
 #cards{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px}
 .card{display:block;text-align:left;width:100%;position:relative;border-color:var(--c,var(--line));padding-left:54px}
-.card .ic{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;background:rgba(0,0,0,.28);border:2px solid var(--c);border-radius:8px;filter:drop-shadow(0 1px 1px #000)}
+.card .ic{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.28);border:2px solid var(--c);border-radius:8px}
+.card .ic img{width:26px;height:26px;image-rendering:pixelated;display:block}
 .card .t{display:inline-block;font-size:13px;padding:0 6px;border:2px solid var(--c);color:var(--c);margin-bottom:4px}
 .card b{display:block;font-size:20px;font-weight:400}
 .card p{margin:2px 0 0;font-size:14px;color:var(--dim)}
@@ -201,6 +202,42 @@ const COMBOS=[
  {id:'freeze',n:'빙결',a:'ice',b:'bolt',d:'둔화된 적이 번개를 맞으면 잠시 얼어붙어 움직이지 못해요'},
  {id:'rupture',n:'파열',a:'fire',b:'crit',d:'화상 입은 적을 치명타로 처치하면 화염이 주변으로 터져 번져요'}
 ];
+
+/* ---------- 유물/선택지 픽셀 아이콘 (게임 톤) ---------- */
+const ICONART={
+ ember:{r:["....k....","...kok...","..kooak..","..koaak..",".koaaak..",".koahaok.",".koaaok..","..koak...","...kk...."],p:{k:'#140c22',o:'#ff7a2f',a:'#ffb347',h:'#ffe9b8'}},
+ fuse:{r:[".....ya..",".....y...","...kk....","..kBBBk..",".kBBBBBk.",".kBhBBBk.",".kBBBBBk.","..kBBBk..","...kkk..."],p:{k:'#140c22',B:'#3a3346',h:'#8a8296',y:'#ffe14d',a:'#ffb347'}},
+ frost:{r:["....i....","..i.i.i..","...iii...","iiihihiii","...iii...","..i.i.i..","....i....",".........","........."],p:{i:'#7fd6ff',h:'#d6f3ff'}},
+ shard:{r:["....k....","...kik...","..kiiik..",".kihiiik.",".kiiiiik.",".kiiihik.","..kiiik..","...kik...","....k...."],p:{k:'#140c22',i:'#7fd6ff',h:'#d6f3ff'}},
+ coil:{r:["...kk....","..kbbk...","..kbbk...",".kbbkk...","..kbbbbk.","...kbbbk.","....kbbk.","...kbk...","...kk...."],p:{k:'#140c22',b:'#ffe14d'}},
+ feather:{r:[".....kk..","....kffk.","...kfffk.","..kfffhk.","..kffhk..",".kffhk...",".kfhk....","kfhk.....","kk......."],p:{k:'#140c22',f:'#ffe14d',h:'#fff3a8'}},
+ venom:{r:["...k.....","..kwk....","..kwk....","..kwk....",".kkwkk...","..kBk....","..kBk....","...v.....","..vvv...."],p:{k:'#140c22',w:'#cdd2dc',B:'#8a6b3f',v:'#6fdc5a'}},
+ mask:{r:["..kkkk...",".kpppk...",".kpopk...",".kpppk...",".kppppk..","..kpppk..","...kppk..","....kpk..",".....kk.."],p:{k:'#140c22',p:'#6fdc5a',o:'#1a1020'}},
+ eye:{r:[".........","..kkkkk..",".kwwwwwk.","kwwcccwwk","kwcrrcwwk","kwwcccwwk",".kwwwwwk.","..kkkkk..","........."],p:{k:'#140c22',w:'#f4f0ff',c:'#ff5c7a',r:'#1a1020'}},
+ seal:{r:["..kkkkk..",".kwwwwwk.","kwwwwwwwk","kwKwwKwwk","kwwwwwwwk","kwKKKKwk.",".kwwwww k",".kwkwkwk.","..kkkkk.."],p:{k:'#140c22',w:'#e8e4ee',K:'#1a1020'}},
+ sixth:{r:["...kk....","..kGGk...","..kGGk...","..kSSk...","..kSSk...","..kSSk...","..kSSk...","..kSSk...","...kk...."],p:{k:'#140c22',G:'#ffb347',S:'#cfc8b4'}},
+ shadow:{r:[".kk......",".kkk.....","..kk.....",".........",".....kk..","....kkk..",".....kk..",".........","........."],p:{k:'#b7a9d6'}},
+ heavy:{r:[".kkkkk...",".kSSSSk..",".kSSSSk..",".kkBkk...","...kB....","...kB....","...kB....","...kB....","...kk...."],p:{k:'#140c22',S:'#9aa0b0',B:'#8a6b3f'}},
+ seeker:{r:["...kkk...","..kvvvk..",".kvvwvvk.",".kvwvwvk.",".kvvwvvk.","..kvvvk..","...kkk...",".........","........."],p:{k:'#140c22',v:'#b48cff',w:'#ffe14d'}},
+ pike:{r:["....k....","...kwk...","..kwwwk..",".kwwwwwk.","kwwwwwwwk",".kkwwwkk.","...kwk...","...kBk...","...kB...."],p:{k:'#140c22',w:'#d7dbe6',B:'#8a6b3f'}},
+ pierce:{r:["....k....","...kSk...","..kSSSk..",".kSSSSSk.","..kkSkk..","....S....","....S....","...fSf...","..f.S.f.."],p:{k:'#140c22',S:'#cdd2dc',f:'#ff5c7a'}},
+ heart:{r:[".kk.kk...","kHHkHHk..","kHHHHHHk.","kHHHHHHk.",".kHHHHk..","..kHHk...","...kk....",".........","........."],p:{k:'#140c22',H:'#ff5c7a'}},
+ boots:{r:[".kk......",".kBk.....",".kBk.....",".kBk.....",".kBkkk...",".kBBBBk..",".kBBBBk..",".kkkkkk..","........."],p:{k:'#140c22',B:'#8a6b3f'}},
+ heal:{r:["....k....","....k....","...ddk...","..dddk...","..dwddk..","..ddddk..","..ddddk..","...kkk...","........."],p:{k:'#140c22',d:'#7fd6ff',w:'#d6f3ff'}},
+ up:{r:["....k....","...kak...","..kaaak..",".kaaaaak.","kakaakak.","...kak...","...kak...","...kak...","...kk...."],p:{k:'#140c22',a:'#ffb347'}},
+ temper:{r:[".........",".kSSSSSk.","kSSSSSSSk",".kkSSSk..","...kSk...","..kSSSk..",".kSSSSSk.",".kkkkkk..","........."],p:{k:'#140c22',S:'#9aa0b0'}},
+ potion:{r:["..kk.....",".kwwk....","..kk.....",".k..k....",".k..k....","kppppk...","kppppk...","kppppk...",".kkkk...."],p:{k:'#140c22',w:'#caa15e',p:'#8ef0a0'}},
+ skip:{r:[".........","....k....","....kk...","kkkkkkk..","kkkkkkkk.","kkkkkkk..","....kk...","....k....","........."],p:{k:'#b7a9d6'}}
+};
+const _icc={};
+function iconURL(id){
+ if(_icc[id])return _icc[id];
+ const a=ICONART[id]||ICONART.skip;
+ const W=Math.max(...a.r.map(s=>s.length)),H=a.r.length;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ a.r.forEach((row,y)=>{for(let x=0;x<row.length;x++){const ch=row[x];if(ch===' '||ch==='.')continue;g.fillStyle=a.p[ch]||'#fff';g.fillRect(x,y,1,1)}});
+ return _icc[id]=c.toDataURL();
+}
 
 /* ---------- 도감 저장 ---------- */
 let codex={r:[],c:[],runs:0,wins:0,ascMax:0,ash:0,meta:{}};
@@ -704,7 +741,7 @@ function openReward(){
  const bonus=(roomKind==='elite'||roomKind==='treasure')?1:0;
  const picks=rollRewards(3+bonus);
  $('rsub').textContent=room===4?'보스 처치 보상 · 체력 30% 회복':((bonus?KIND[roomKind]+' 보상 · ':'')+(nextTag?`${TAGS[nextTag].n} 유물 우대`:'하나를 골라 빌드에 더하세요'));
- $('cards').innerHTML=picks.map(r=>{const tg=r.t?TAGS[r.t]:{n:'기본',c:'#b8aec4'};const isNew=!codex.r.includes(r.id);return `<button class="card" data-id="${r.id}" style="--c:${tg.c}"><span class="ic">${r.ic||'✨'}</span><span class="t">${tg.n}</span>${isNew?'<em>NEW</em>':''}<b>${r.n}</b><p>${r.s||r.d}</p>${comboHint(r.t)}${owned[r.id]?`<span class="own">보유 ×${owned[r.id]}</span>`:''}</button>`}).join('');
+ $('cards').innerHTML=picks.map(r=>{const tg=r.t?TAGS[r.t]:{n:'기본',c:'#b8aec4'};const isNew=!codex.r.includes(r.id);return `<button class="card" data-id="${r.id}" style="--c:${tg.c}"><span class="ic"><img src="${iconURL(r.id)}" alt=""></span><span class="t">${tg.n}</span>${isNew?'<em>NEW</em>':''}<b>${r.n}</b><p>${r.s||r.d}</p>${comboHint(r.t)}${owned[r.id]?`<span class="own">보유 ×${owned[r.id]}</span>`:''}</button>`}).join('');
  if(room===4)P.hp=Math.min(P.mh,P.hp+Math.round(P.mh*0.3));
  else if(roomKind==='elite')P.hp=Math.min(P.mh,P.hp+6);
  showOv('ov-rew');
@@ -728,13 +765,13 @@ function pickRelic(id){
  showOv(null);st='play';makeDoors();
  if(found)toast('조합 발동: '+found.n,found.d,3.2);
 }
-function renderChoices(){$('cards').innerHTML=choices.map((it,i)=>`<button class="card" data-i="${i}" style="--c:${it.c}"><span class="ic">${it.ic||'✨'}</span><b>${it.label}</b><p>${it.desc}</p></button>`).join('')}
+function renderChoices(){$('cards').innerHTML=choices.map((it,i)=>`<button class="card" data-i="${i}" style="--c:${it.c}"><span class="ic"><img src="${iconURL(it.ik||'skip')}" alt=""></span><b>${it.label}</b><p>${it.desc}</p></button>`).join('')}
 function openAltar(){
  if(st!=='play')return;st='reward';
  $('rsub').textContent='제단 · 하나를 선택하세요';
- const heal={label:'치유의 샘',ic:'💧',desc:`체력 ${Math.round(P.mh*0.4)} 회복`,c:'#8ef0a0',act:()=>{P.hp=Math.min(P.mh,P.hp+Math.round(P.mh*0.4))}};
+ const heal={label:'치유의 샘',ik:'heal',desc:`체력 ${Math.round(P.mh*0.4)} 회복`,c:'#8ef0a0',act:()=>{P.hp=Math.min(P.mh,P.hp+Math.round(P.mh*0.4))}};
  const ids=Object.keys(owned);
- const up=ids.length?{label:'유물 강화',ic:'⬆️',desc:'보유 유물 하나 +1 중첩',c:'#ffb347',act:()=>{const id=ids[(Math.random()*ids.length)|0];owned[id]=(owned[id]||0)+1;if(id==='heart'){P.mh+=20;P.hp+=20}const f=recalc();saveCx();if(f)toast('조합 발동: '+f.n,f.d,3.2)}}:{label:'단련',ic:'💪',desc:'최대 체력 +15, 15 회복',c:'#ffb347',act:()=>{P.mh+=15;P.hp=Math.min(P.mh,P.hp+15)}};
+ const up=ids.length?{label:'유물 강화',ik:'up',desc:'보유 유물 하나 +1 중첩',c:'#ffb347',act:()=>{const id=ids[(Math.random()*ids.length)|0];owned[id]=(owned[id]||0)+1;if(id==='heart'){P.mh+=20;P.hp+=20}const f=recalc();saveCx();if(f)toast('조합 발동: '+f.n,f.d,3.2)}}:{label:'단련',ik:'temper',desc:'최대 체력 +15, 15 회복',c:'#ffb347',act:()=>{P.mh+=15;P.hp=Math.min(P.mh,P.hp+15)}};
  choices=[heal,up];renderChoices();showOv('ov-rew');
 }
 function openShop(){
@@ -742,9 +779,9 @@ function openShop(){
  $('rsub').textContent=`상인 · 보유 금화 ${gold}`;
  const pool=RELICS.filter(r=>!r.w||r.w===weapon);const r1=pool[(Math.random()*pool.length)|0];
  const pr=10+region*4,ph=8;
- const buyR={label:`${r1.n} 구매`,ic:r1.ic||'✨',desc:`${r1.s||''} · 금화 ${pr}${gold<pr?' (부족)':''}`,c:gold>=pr?(r1.t?TAGS[r1.t].c:'#b8aec4'):'#555',act:()=>{if(gold<pr)return false;gold-=pr;const f=grantRelic(r1.id);if(f)toast('조합 발동: '+f.n,f.d,3.2)}};
- const buyH={label:'치유 물약',ic:'🧪',desc:`체력 30 회복 · 금화 ${ph}${gold<ph?' (부족)':''}`,c:gold>=ph?'#8ef0a0':'#555',act:()=>{if(gold<ph)return false;gold-=ph;P.hp=Math.min(P.mh,P.hp+30)}};
- const skip={label:'지나간다',ic:'➡️',desc:'구매 없이 다음 방으로',c:'#888',act:()=>{}};
+ const buyR={label:`${r1.n} 구매`,ik:r1.id,desc:`${r1.s||''} · 금화 ${pr}${gold<pr?' (부족)':''}`,c:gold>=pr?(r1.t?TAGS[r1.t].c:'#b8aec4'):'#555',act:()=>{if(gold<pr)return false;gold-=pr;const f=grantRelic(r1.id);if(f)toast('조합 발동: '+f.n,f.d,3.2)}};
+ const buyH={label:'치유 물약',ik:'potion',desc:`체력 30 회복 · 금화 ${ph}${gold<ph?' (부족)':''}`,c:gold>=ph?'#8ef0a0':'#555',act:()=>{if(gold<ph)return false;gold-=ph;P.hp=Math.min(P.mh,P.hp+30)}};
+ const skip={label:'지나간다',ik:'skip',desc:'구매 없이 다음 방으로',c:'#888',act:()=>{}};
  choices=[buyR,buyH,skip];renderChoices();showOv('ov-rew');
 }
 function makeDoors(){

@@ -49,7 +49,7 @@ function makeEl(tag){
   classList:{_s:new Set(),add(c){this._s.add(c)},remove(c){this._s.delete(c)},
    toggle(c,f){if(f===true)this._s.add(c);else if(f===false)this._s.delete(c);else this._s.has(c)?this._s.delete(c):this._s.add(c);return this._s.has(c)},
    contains(c){return this._s.has(c)}},
-  getContext(){return this._ctx||(this._ctx=makeCtx())},
+  getContext(){return this._ctx||(this._ctx=makeCtx())},toDataURL(){return 'data:,'},
   appendChild(x){return x},removeChild(x){return x},append(){},prepend(){},
   addEventListener(){},removeEventListener(){},dispatchEvent(){return true},
   closest(){return null},querySelector(){return null},querySelectorAll(){return []},
