@@ -72,7 +72,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pc{font-size:13px;color:#7d7389;margin:0}
 .proto{font-size:13px;color:#7d7389;margin:0}
 #cards{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px}
-.card{display:block;text-align:left;width:100%;position:relative;border-color:var(--c,var(--line))}
+.card{display:block;text-align:left;width:100%;position:relative;border-color:var(--c,var(--line));padding-left:54px}
+.card .ic{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;background:rgba(0,0,0,.28);border:2px solid var(--c);border-radius:8px;filter:drop-shadow(0 1px 1px #000)}
 .card .t{display:inline-block;font-size:13px;padding:0 6px;border:2px solid var(--c);color:var(--c);margin-bottom:4px}
 .card b{display:block;font-size:20px;font-weight:400}
 .card p{margin:2px 0 0;font-size:14px;color:var(--dim)}
@@ -173,24 +174,24 @@ const TAGS={fire:{n:'화염',c:'#ff7a2f'},ice:{n:'냉기',c:'#7fd6ff'},bolt:{n:'
 const TK=Object.keys(TAGS);
 const TAGICON={fire:'🔥',ice:'❄️',bolt:'⚡',poison:'☠️',crit:'💥'};
 const RELICS=[
- {id:'ember',n:'불씨 반지',t:'fire',d:'공격 시 30% 확률로 화상 (3초간 초당 4 피해)'},
- {id:'fuse',n:'화약 심지',t:'fire',d:'적을 처치하면 주변에 작은 화염 폭발 (8 피해)'},
- {id:'frost',n:'서리 부적',t:'ice',d:'공격한 적을 2초간 40% 둔화'},
- {id:'shard',n:'얼음 조각',t:'ice',d:'둔화된 적에게 주는 피해 +35%'},
- {id:'coil',n:'뇌전 코일',t:'bolt',d:'공격 4회마다 번개가 근처 적 2명에게 연쇄 (6 피해)'},
- {id:'feather',n:'폭풍 깃털',t:'bolt',d:'회피하면 주변 적 3명에게 번개 (8 피해)'},
- {id:'venom',n:'독 바른 날',t:'poison',d:'공격 시 독 1중첩 (중첩당 초당 2 피해)'},
- {id:'mask',n:'역병 가면',t:'poison',d:'독 최대 중첩 +5, 독 피해 +50%'},
- {id:'eye',n:'매의 눈',t:'crit',d:'치명타 확률 +15%'},
- {id:'seal',n:'처형인의 인장',t:'crit',d:'치명타 피해 2배 → 2.6배'},
- {id:'sixth',n:'여섯 번째 탄환',t:'fire',w:'gun',d:'6번째 탄이 명중하면 화염 폭발 (리볼버 전용)'},
- {id:'shadow',n:'그림자 발걸음',t:'crit',w:'dag',d:'회피 직후 3번의 공격은 확정 치명타 (쌍단검 전용)'},
- {id:'heavy',n:'파쇄추',t:null,w:'great',d:'대검 공격 피해 +4 (중첩, 대검 전용)'},
- {id:'seeker',n:'유도 룬',t:'bolt',w:'wand',d:'유도탄이 1회 관통 (중첩, 유도봉 전용)'},
- {id:'pike',n:'미늘창',t:null,w:'spear',d:'장창 찌르기 피해 +2 (중첩, 장창 전용)'},
- {id:'pierce',n:'꿰뚫는 촉',t:'crit',w:'bow',d:'화살 관통 +1 (중첩, 장궁 전용)'},
- {id:'heart',n:'거인의 심장',t:null,d:'최대 체력 +20, 체력 20 회복'},
- {id:'boots',n:'바람 장화',t:null,d:'이동 속도 +15%, 회피 대기시간 감소'}
+ {id:'ember',n:'불씨 반지',t:'fire',ic:'🔥',s:'30% 확률 화상',d:'공격 시 30% 확률로 화상 (3초간 초당 4 피해)'},
+ {id:'fuse',n:'화약 심지',t:'fire',ic:'💥',s:'처치 시 화염 폭발',d:'적을 처치하면 주변에 작은 화염 폭발 (8 피해)'},
+ {id:'frost',n:'서리 부적',t:'ice',ic:'❄️',s:'공격 시 40% 둔화',d:'공격한 적을 2초간 40% 둔화'},
+ {id:'shard',n:'얼음 조각',t:'ice',ic:'🧊',s:'둔화 적 피해 +35%',d:'둔화된 적에게 주는 피해 +35%'},
+ {id:'coil',n:'뇌전 코일',t:'bolt',ic:'⚡',s:'4회마다 연쇄 번개',d:'공격 4회마다 번개가 근처 적 2명에게 연쇄 (6 피해)'},
+ {id:'feather',n:'폭풍 깃털',t:'bolt',ic:'🪶',s:'회피 시 번개 3연',d:'회피하면 주변 적 3명에게 번개 (8 피해)'},
+ {id:'venom',n:'독 바른 날',t:'poison',ic:'☠️',s:'공격 시 독 1중첩',d:'공격 시 독 1중첩 (중첩당 초당 2 피해)'},
+ {id:'mask',n:'역병 가면',t:'poison',ic:'😷',s:'독 최대+5·피해+50%',d:'독 최대 중첩 +5, 독 피해 +50%'},
+ {id:'eye',n:'매의 눈',t:'crit',ic:'🎯',s:'치명타 확률 +15%',d:'치명타 확률 +15%'},
+ {id:'seal',n:'처형인의 인장',t:'crit',ic:'💀',s:'치명타 피해 ↑ 2.6배',d:'치명타 피해 2배 → 2.6배'},
+ {id:'sixth',n:'여섯 번째 탄환',t:'fire',w:'gun',ic:'🔫',s:'6번째 탄 화염 폭발',d:'6번째 탄이 명중하면 화염 폭발 (리볼버 전용)'},
+ {id:'shadow',n:'그림자 발걸음',t:'crit',w:'dag',ic:'👣',s:'회피 후 3타 확정치명',d:'회피 직후 3번의 공격은 확정 치명타 (쌍단검 전용)'},
+ {id:'heavy',n:'파쇄추',t:null,w:'great',ic:'🔨',s:'대검 피해 +4',d:'대검 공격 피해 +4 (중첩, 대검 전용)'},
+ {id:'seeker',n:'유도 룬',t:'bolt',w:'wand',ic:'🔮',s:'유도탄 관통 +1',d:'유도탄이 1회 관통 (중첩, 유도봉 전용)'},
+ {id:'pike',n:'미늘창',t:null,w:'spear',ic:'🔱',s:'찌르기 피해 +2',d:'장창 찌르기 피해 +2 (중첩, 장창 전용)'},
+ {id:'pierce',n:'꿰뚫는 촉',t:'crit',w:'bow',ic:'🏹',s:'화살 관통 +1',d:'화살 관통 +1 (중첩, 장궁 전용)'},
+ {id:'heart',n:'거인의 심장',t:null,ic:'❤️',s:'최대 체력 +20',d:'최대 체력 +20, 체력 20 회복'},
+ {id:'boots',n:'바람 장화',t:null,ic:'👢',s:'이동 +15%·회피쿨↓',d:'이동 속도 +15%, 회피 대기시간 감소'}
 ];
 const COMBOS=[
  {id:'steam',n:'증기',a:'fire',b:'ice',d:'화상 입은 적에게 냉기가 닿으면 증기 구름이 생기고, 구름 속 적은 혼란에 빠져 서로를 공격해요'},
@@ -439,9 +440,12 @@ function hurt(d,sx,sy){
  if(P.hp<=0){P.hp=0;end(false)}
 }
 function shoot(x,y,a,s,d){EB.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,d})}
+/* 발사 지점: 무기 끝(baseL)과 대상까지 거리 중 가까운 쪽 → 코앞의 적도 확실히 명중 */
+function muzL(a,baseL,by,e){const d=e?Math.hypot(e.x-P.x,e.y-P.y):1e9;const L=Math.min(baseL,d);return{x:P.x+Math.cos(a)*L,y:by+Math.sin(a)*L}}
 function fire(e){
  P.shot++;const six=P.shot%6===0;const a=Math.atan2(e.y-P.y,e.x-P.x);
- PB.push({x:P.x,y:P.y-2,vx:Math.cos(a)*230,vy:Math.sin(a)*230,d:six?14:7,pr:six?3:0,big:six,six,hl:[]});
+ const m=muzL(a,11,P.y-1,e);
+ PB.push({x:m.x,y:m.y,vx:Math.cos(a)*230,vy:Math.sin(a)*230,d:six?14:7,pr:six?3:0,big:six,six,hl:[]});
  P.mag--;if(P.mag<=0)P.rel=1.1;P.face=Math.cos(a)>0?1:-1;
  P.muz=six?0.13:0.09;P.aimV=Math.max(-1,Math.min(1,Math.sin(a)));P.recoil=six?2:1.2;
  const mx=P.x+Math.cos(a)*11,my=P.y+Math.sin(a)*11-1;
@@ -466,8 +470,8 @@ function special(){
   nearest(P.x,P.y,48,20).forEach(e=>{hit(e,24+4*(owned.heavy||0));const a=Math.atan2(e.y-P.y,e.x-P.x);if(e.t!=='boss'){e.x+=Math.cos(a)*10;e.y+=Math.sin(a)*10}});shake=4;
  }
  else if(weapon==='wand'){
-  P.spCd=4;const e=nearestOne(P.x,P.y,220);const a=e?Math.atan2(e.y-P.y,e.x-P.x):Math.atan2(P.ldy,P.ldx);
-  for(let i=0;i<5;i++){const aa=a+(i-2)*0.35;PB.push({x:P.x,y:P.y-2,vx:Math.cos(aa)*160,vy:Math.sin(aa)*160,d:9,pr:owned.seeker||0,big:true,six:false,home:1,hl:[]})}shake=2;
+  P.spCd=4;const e=nearestOne(P.x,P.y,220);const a=e?Math.atan2(e.y-P.y,e.x-P.x):Math.atan2(P.ldy,P.ldx);const m=muzL(a,8,P.y-6,e);
+  for(let i=0;i<5;i++){const aa=a+(i-2)*0.35;PB.push({x:m.x,y:m.y,vx:Math.cos(aa)*160,vy:Math.sin(aa)*160,d:9,pr:owned.seeker||0,big:true,six:false,home:1,hl:[]})}shake=2;
  }
  else if(weapon==='spear'){
   P.spCd=4.5;const e=nearestOne(P.x,P.y,220);const a=e?Math.atan2(e.y-P.y,e.x-P.x):Math.atan2(P.ldy,P.ldx);
@@ -476,12 +480,12 @@ function special(){
   ring(P.x,P.y,'#cfe0ff',30);shake=3;
  }
  else if(weapon==='bow'){
-  P.spCd=4;const e=nearestOne(P.x,P.y,240);const a=e?Math.atan2(e.y-P.y,e.x-P.x):Math.atan2(P.ldy,P.ldx);P.bow=0.2;P.aimA=a;
-  for(let i=0;i<5;i++){const aa=a+(i-2)*0.2;PB.push({x:P.x,y:P.y-2,vx:Math.cos(aa)*300,vy:Math.sin(aa)*300,d:11,pr:3+(owned.pierce||0),big:true,six:false,arrow:1,hl:[]})}shake=2;
+  P.spCd=4;const e=nearestOne(P.x,P.y,240);const a=e?Math.atan2(e.y-P.y,e.x-P.x):Math.atan2(P.ldy,P.ldx);P.bow=0.2;P.aimA=a;const m=muzL(a,9,P.y-1,e);
+  for(let i=0;i<5;i++){const aa=a+(i-2)*0.2;PB.push({x:m.x,y:m.y,vx:Math.cos(aa)*300,vy:Math.sin(aa)*300,d:11,pr:3+(owned.pierce||0),big:true,six:false,arrow:1,hl:[]})}shake=2;
  }
  else{
-  P.spCd=4;const e=nearestOne(P.x,P.y,220);const a=e?Math.atan2(e.y-P.y,e.x-P.x):Math.atan2(P.ldy,P.ldx);
-  for(let i=0;i<6;i++){const aa=a+(i-2.5)*0.13;PB.push({x:P.x,y:P.y-2,vx:Math.cos(aa)*240,vy:Math.sin(aa)*240,d:9,pr:1,big:true,six:false,hl:[]})}
+  P.spCd=4;const e=nearestOne(P.x,P.y,220);const a=e?Math.atan2(e.y-P.y,e.x-P.x):Math.atan2(P.ldy,P.ldx);const m=muzL(a,11,P.y-1,e);
+  for(let i=0;i<6;i++){const aa=a+(i-2.5)*0.13;PB.push({x:m.x,y:m.y,vx:Math.cos(aa)*240,vy:Math.sin(aa)*240,d:9,pr:1,big:true,six:false,hl:[]})}
   shake=2;
  }
 }
@@ -535,13 +539,13 @@ function update(dt){
  }else if(weapon==='great'){
   if(P.atk<=0){const e=nearestOne(P.x,P.y,P.r+16);if(e){P.atk=0.55;P.face=e.x>P.x?1:-1;FX.push({sl:2,x:P.x,y:P.y,a:Math.atan2(e.y-P.y,e.x-P.x),t:0.18});nearest(P.x,P.y,22,8).forEach(t=>{hit(t,14+4*(owned.heavy||0));const aa=Math.atan2(t.y-P.y,t.x-P.x);if(t.t!=='boss'){t.x+=Math.cos(aa)*5;t.y+=Math.sin(aa)*5}})}}
  }else if(weapon==='wand'){
-  if(P.atk<=0){const e=nearestOne(P.x,P.y,120);if(e){P.atk=0.4;const a=Math.atan2(e.y-P.y,e.x-P.x);P.face=Math.cos(a)>0?1:-1;PB.push({x:P.x,y:P.y-2,vx:Math.cos(a)*170,vy:Math.sin(a)*170,d:8,pr:owned.seeker||0,big:false,six:false,home:1,hl:[]});FX.push(part(P.x,P.y-2,'#b48cff',0.1,20))}}
+  if(P.atk<=0){const e=nearestOne(P.x,P.y,120);if(e){P.atk=0.4;const a=Math.atan2(e.y-P.y,e.x-P.x);P.face=Math.cos(a)>0?1:-1;const m=muzL(a,8,P.y-6,e);PB.push({x:m.x,y:m.y,vx:Math.cos(a)*170,vy:Math.sin(a)*170,d:8,pr:owned.seeker||0,big:false,six:false,home:1,hl:[]});FX.push(part(m.x,m.y,'#b48cff',0.1,20))}}
  }else if(weapon==='spear'){
   if(P.atk<=0){const e=nearestOne(P.x,P.y,P.r+30);if(e){P.atk=0.42;const a=Math.atan2(e.y-P.y,e.x-P.x);P.face=Math.cos(a)>0?1:-1;P.thrust=0.16;P.aimA=a;FX.push({sl:1,x:P.x,y:P.y,a,t:0.13});
    nearest(P.x,P.y,34,5).forEach(t=>{const aa=Math.atan2(t.y-P.y,t.x-P.x);if(Math.cos(aa-a)>0.45){hit(t,11+2*(owned.pike||0));if(t.t!=='boss'){t.x+=Math.cos(a)*4;t.y+=Math.sin(a)*4}}})}}
  }else if(weapon==='bow'){
   if(P.atk<=0){const e=nearestOne(P.x,P.y,150);if(e){P.atk=0.5;const a=Math.atan2(e.y-P.y,e.x-P.x);P.face=Math.cos(a)>0?1:-1;P.bow=0.14;P.aimA=a;
-   PB.push({x:P.x,y:P.y-2,vx:Math.cos(a)*300,vy:Math.sin(a)*300,d:13,pr:2+(owned.pierce||0),big:true,six:false,arrow:1,hl:[]});FX.push(part(P.x+Math.cos(a)*6,P.y+Math.sin(a)*6-2,'#e8e0cf',0.1,24))}}
+   const m=muzL(a,9,P.y-1,e);PB.push({x:m.x,y:m.y,vx:Math.cos(a)*300,vy:Math.sin(a)*300,d:13,pr:2+(owned.pierce||0),big:true,six:false,arrow:1,hl:[]});FX.push(part(m.x,m.y,'#e8e0cf',0.1,24))}}
  }else{
   if(P.rel<=0&&P.mag<6&&cleared)P.rel=1.1;
   if(P.rel>0){P.rel-=dt;if(P.rel<=0){P.mag=6}}
@@ -700,7 +704,7 @@ function openReward(){
  const bonus=(roomKind==='elite'||roomKind==='treasure')?1:0;
  const picks=rollRewards(3+bonus);
  $('rsub').textContent=room===4?'보스 처치 보상 · 체력 30% 회복':((bonus?KIND[roomKind]+' 보상 · ':'')+(nextTag?`${TAGS[nextTag].n} 유물 우대`:'하나를 골라 빌드에 더하세요'));
- $('cards').innerHTML=picks.map(r=>{const tg=r.t?TAGS[r.t]:{n:'기본',c:'#b8aec4'};const isNew=!codex.r.includes(r.id);return `<button class="card" data-id="${r.id}" style="--c:${tg.c}"><span class="t">${tg.n}</span>${isNew?'<em>NEW</em>':''}<b>${r.n}</b><p>${r.d}</p>${comboHint(r.t)}${owned[r.id]?`<span class="own">보유 ×${owned[r.id]}</span>`:''}</button>`}).join('');
+ $('cards').innerHTML=picks.map(r=>{const tg=r.t?TAGS[r.t]:{n:'기본',c:'#b8aec4'};const isNew=!codex.r.includes(r.id);return `<button class="card" data-id="${r.id}" style="--c:${tg.c}"><span class="ic">${r.ic||'✨'}</span><span class="t">${tg.n}</span>${isNew?'<em>NEW</em>':''}<b>${r.n}</b><p>${r.s||r.d}</p>${comboHint(r.t)}${owned[r.id]?`<span class="own">보유 ×${owned[r.id]}</span>`:''}</button>`}).join('');
  if(room===4)P.hp=Math.min(P.mh,P.hp+Math.round(P.mh*0.3));
  else if(roomKind==='elite')P.hp=Math.min(P.mh,P.hp+6);
  showOv('ov-rew');
@@ -724,13 +728,13 @@ function pickRelic(id){
  showOv(null);st='play';makeDoors();
  if(found)toast('조합 발동: '+found.n,found.d,3.2);
 }
-function renderChoices(){$('cards').innerHTML=choices.map((it,i)=>`<button class="card" data-i="${i}" style="--c:${it.c}"><b>${it.label}</b><p>${it.desc}</p></button>`).join('')}
+function renderChoices(){$('cards').innerHTML=choices.map((it,i)=>`<button class="card" data-i="${i}" style="--c:${it.c}"><span class="ic">${it.ic||'✨'}</span><b>${it.label}</b><p>${it.desc}</p></button>`).join('')}
 function openAltar(){
  if(st!=='play')return;st='reward';
  $('rsub').textContent='제단 · 하나를 선택하세요';
- const heal={label:'치유의 샘',desc:`체력 ${Math.round(P.mh*0.4)} 회복`,c:'#8ef0a0',act:()=>{P.hp=Math.min(P.mh,P.hp+Math.round(P.mh*0.4))}};
+ const heal={label:'치유의 샘',ic:'💧',desc:`체력 ${Math.round(P.mh*0.4)} 회복`,c:'#8ef0a0',act:()=>{P.hp=Math.min(P.mh,P.hp+Math.round(P.mh*0.4))}};
  const ids=Object.keys(owned);
- const up=ids.length?{label:'유물 강화',desc:'보유 유물 하나를 무작위로 +1 중첩',c:'#ffb347',act:()=>{const id=ids[(Math.random()*ids.length)|0];owned[id]=(owned[id]||0)+1;if(id==='heart'){P.mh+=20;P.hp+=20}const f=recalc();saveCx();if(f)toast('조합 발동: '+f.n,f.d,3.2)}}:{label:'단련',desc:'최대 체력 +15, 15 회복',c:'#ffb347',act:()=>{P.mh+=15;P.hp=Math.min(P.mh,P.hp+15)}};
+ const up=ids.length?{label:'유물 강화',ic:'⬆️',desc:'보유 유물 하나 +1 중첩',c:'#ffb347',act:()=>{const id=ids[(Math.random()*ids.length)|0];owned[id]=(owned[id]||0)+1;if(id==='heart'){P.mh+=20;P.hp+=20}const f=recalc();saveCx();if(f)toast('조합 발동: '+f.n,f.d,3.2)}}:{label:'단련',ic:'💪',desc:'최대 체력 +15, 15 회복',c:'#ffb347',act:()=>{P.mh+=15;P.hp=Math.min(P.mh,P.hp+15)}};
  choices=[heal,up];renderChoices();showOv('ov-rew');
 }
 function openShop(){
@@ -738,9 +742,9 @@ function openShop(){
  $('rsub').textContent=`상인 · 보유 금화 ${gold}`;
  const pool=RELICS.filter(r=>!r.w||r.w===weapon);const r1=pool[(Math.random()*pool.length)|0];
  const pr=10+region*4,ph=8;
- const buyR={label:`${r1.n} 구매`,desc:`${r1.t?TAGS[r1.t].n+' · ':''}금화 ${pr}${gold<pr?' (부족)':''}`,c:gold>=pr?(r1.t?TAGS[r1.t].c:'#b8aec4'):'#555',act:()=>{if(gold<pr)return false;gold-=pr;const f=grantRelic(r1.id);if(f)toast('조합 발동: '+f.n,f.d,3.2)}};
- const buyH={label:'치유 물약',desc:`체력 30 회복 · 금화 ${ph}${gold<ph?' (부족)':''}`,c:gold>=ph?'#8ef0a0':'#555',act:()=>{if(gold<ph)return false;gold-=ph;P.hp=Math.min(P.mh,P.hp+30)}};
- const skip={label:'지나간다',desc:'구매 없이 다음 방으로',c:'#888',act:()=>{}};
+ const buyR={label:`${r1.n} 구매`,ic:r1.ic||'✨',desc:`${r1.s||''} · 금화 ${pr}${gold<pr?' (부족)':''}`,c:gold>=pr?(r1.t?TAGS[r1.t].c:'#b8aec4'):'#555',act:()=>{if(gold<pr)return false;gold-=pr;const f=grantRelic(r1.id);if(f)toast('조합 발동: '+f.n,f.d,3.2)}};
+ const buyH={label:'치유 물약',ic:'🧪',desc:`체력 30 회복 · 금화 ${ph}${gold<ph?' (부족)':''}`,c:gold>=ph?'#8ef0a0':'#555',act:()=>{if(gold<ph)return false;gold-=ph;P.hp=Math.min(P.mh,P.hp+30)}};
+ const skip={label:'지나간다',ic:'➡️',desc:'구매 없이 다음 방으로',c:'#888',act:()=>{}};
  choices=[buyR,buyH,skip];renderChoices();showOv('ov-rew');
 }
 function makeDoors(){
@@ -914,7 +918,7 @@ function draw(now){
    const tier=pTier(),dcol=domCol();
    if(tier>0){ctx.globalAlpha=0.13+0.05*tier+0.04*Math.sin(tt*4);ctx.fillStyle=dcol;ctx.beginPath();ctx.arc(P.x,P.y,P.r+2+tier*1.6,0,6.283);ctx.fill();ctx.globalAlpha=1}
    if(P.iT>0&&P.dodT<=0&&((now/70)|0)%2)continue;
-   const bob=P.moving?(Math.sin(P.walkT*15)>0?-1:0):0; // 걷기 바운스
+   const bob=P.moving?(Math.sin(P.walkT*15)>0?-2:0):0; // 걷기 바운스
    P.y+=bob;
    if(P.dodT>0)ctx.globalAlpha=0.6;
    spr(SP.player,P.x,P.y-1,P.face<0,false);
