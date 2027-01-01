@@ -295,6 +295,20 @@ const SP={
  runner:mk([".kkk.","kRRRk","kReRk","kRRRk","k.k.k"],{k:K,R:'#c0432f',e:'#ffd24d'}),
  boss:mk(["......kkkkkkkk......","....kkOOOOOOOOkk....","...kOOOOOOOOOOOOk...","..kOOkkkOOOOkkkOOk..","..kOkeeekOOkeeekOk..","..kOkeeekOOkeeekOk..","..kOOkkkOOOOkkkOOk..","..kOOOOOOkkOOOOOOk..","...kOOOOkkkkOOOOk...","...kOkTkTkTkTkOk....","....kOOOOOOOOOOk....","..kkMMkOOOOOOkMMkk..",".kMMMMkkOOOOkkMMMMk.","kMMMMk..kkkk..kMMMMk",".kkkk..........kkkk."],{k:K,O:'#b8a88a',e:'#ff4f2f',T:'#f3ead8',M:'#6b4a3a'})
 };
+/* 무기 클래스별 주인공 외형 (던파 직업 느낌 · 판타지+현대 혼합) */
+const PLAYERS={
+ dag:mk(["....kkkk....","...kHHHHk...","..kHHHHHHk..","..kHHssHHk..","..kHseseHk..","...kssssk...","..kCCCCCk...",".kCCCCCCCk..",".kCCbbCCk...",".kCCCCCCk...","...kk.kk....","...k...k...."],{k:K,H:'#2b2340',s:'#f0c8a0',e:'#9fe8ff',C:'#39304f',b:'#b5863f'}),
+ gun:mk(["...kkkkk....","..kBBBBBk...","..kBBBBBk...","..ksggsk....","..ksssssk...","...kRRRk....","..kNNNNNk...",".kNNNNNNNk..",".kNbNNbNk...",".kNNNNNNk...","..kk..kk....","..k....k...."],{k:K,B:'#2b2740',s:'#f0c8a0',g:'#7fd6ff',R:'#d6453a',N:'#35527e',b:'#caa15e'}),
+ bow:mk(["....kkkk....","...kGGGGk...","..kGGGGGGk..","..kGssGGk...","..kseseGk...","...kssssk...","..kMMMMMk...",".kMMMMMMMk..",".kMqqMMqk...",".kMMMMMMk...","...kk.kk....","...k...k...."],{k:K,G:'#4a5a34',s:'#f0c8a0',e:K,M:'#5a6b3a',q:'#8a6b3f'}),
+ great:mk(["....kkkk....","...kRRRk....","..kHHHHHk...","..kHvvvHk...","..kHHHHHk...","...kHHHk....","..kAAAAAk...",".kAAAAAAAk..",".kAApAApk...",".kAAAAAAk...","...kk.kk....","...k...k...."],{k:K,R:'#d6453a',H:'#9aa0b0',v:'#1a1020',A:'#6b7382',p:'#ffd24d'}),
+ wand:mk([".....k......","....kBk.....","...kBBBk....","..kBBBBBk...",".kkkkkkkk...","..ksessk....","..kssssk....","..kCCCCCk...",".kCCCCCCCk..",".kCCssCCk...",".kCCCCCCk...","..kk..kk...."],{k:K,B:'#3a2f6b',s:'#f0c8a0',e:K,C:'#4a3f8c'})
+};
+PLAYERS.spear=PLAYERS.great;
+/* 지역별 보스 외형: 1=해골 수호자 2=마검 기사 3=기계 전쟁군주 */
+const BOSSSP=[SP.boss,
+ mk(["..k..........k....",".kHk.kkkkkk.kHk...",".kHHkkHHHHHHkkHHk.","..kHHHHHHHHHHHk...","..kHHeeHHHHeeHk...","..kHHHHHHHHHHHk...","...kkHHHHHHHkk....",".kAAAAAAAAAAAAk...","kRAAAgggggAAAARk..","kRAAAAAAAAAAAARk..",".kAAAggggAAAAk....",".kAAkAAAAkAAk.....","..kAk....kAk......","..kk......kk......"],{k:K,H:'#9aa0b0',e:'#ff4f2f',A:'#5b6470',g:'#caa15e',R:'#7e1f2a'}),
+ mk(["........k.........",".....kkkkkk.......","....kMMMMMMk......","...kMvvvvvvMk.....","...kMMMMMMMMk.....",".....kMMMMk.......",".kCCkMMMMMMkCCk...","kCCCkMMBBMMkCCCk..","kCoCkMBBBBMkCoCk..","kCCCkMMBBMMkCCCk..","...kMMMMMMMMk.....","..kMMkk..kkMMk....","..kMMk....kMMk....",".kMMMk....kMMMk..."],{k:K,M:'#7a828f',v:'#7fd6ff',C:'#4a515c',B:'#3a3346',o:'#ff4f2f'})
+];
 const ED={ghoul:{r:5,hp:20,spd:26,dmg:5},bat:{r:4,hp:11,spd:46,dmg:4},caster:{r:5,hp:16,spd:18,dmg:5},spore:{r:6,hp:26,spd:14,dmg:5},slime:{r:6,hp:22,spd:18,dmg:4},archer:{r:5,hp:12,spd:16,dmg:5},runner:{r:3,hp:6,spd:70,dmg:3},boss:{r:11,hp:260,spd:22,dmg:9}};
 const AFFIX={shield:{n:'보호막',c:'#9fd0ff'},haste:{n:'신속',c:'#ffd24d'},regen:{n:'재생',c:'#8ef0a0'},explode:{n:'폭발',c:'#ff8a3a'},split:{n:'분열',c:'#c98bff'},blink:{n:'점멸',c:'#dfe6f0'}};
 const AK=Object.keys(AFFIX);
@@ -958,7 +972,7 @@ function draw(now){
    const bob=P.moving?(Math.sin(P.walkT*15)>0?-2:0):0; // 걷기 바운스
    P.y+=bob;
    if(P.dodT>0)ctx.globalAlpha=0.6;
-   spr(SP.player,P.x,P.y-1,P.face<0,false);
+   spr(PLAYERS[weapon]||SP.player,P.x,P.y-1,P.face<0,false);
    if(tier>=3){ctx.fillStyle=dcol;ctx.fillRect(Math.round(P.x-3),Math.round(P.y-9),1,2);ctx.fillRect(Math.round(P.x),Math.round(P.y-10),1,3);ctx.fillRect(Math.round(P.x+2),Math.round(P.y-9),1,2)}
    ctx.globalAlpha=1;
    drawWeapon(tier,dcol);
@@ -971,7 +985,7 @@ function draw(now){
   if(e.inv>0)ctx.globalAlpha=0.4;
   /* 종류별 식별 외곽선 — 바닥 위에서 또렷하게, 색으로 종류 구분 */
   if(!e.elite&&e.t!=='boss'&&e.fl<=0){ctx.globalAlpha=(e.inv>0?0.2:0.45);ctx.strokeStyle=ECOL[e.t]||'#fff';ctx.strokeRect(Math.round(e.x-e.r)-0.5,Math.round(e.y-e.r)-0.5,e.r*2+1,e.r*2+1);ctx.globalAlpha=e.inv>0?0.4:1}
-  spr(SP[e.t],e.x,e.y,P.x<e.x,e.fl>0);
+  spr(e.t==='boss'?(BOSSSP[Math.min(2,(region|0)-1)]||SP.boss):SP[e.t],e.x,e.y,P.x<e.x,e.fl>0);
   ctx.globalAlpha=1;
   if(e.elite){const ac=AFFIX[e.aff[0]].c;ctx.strokeStyle=ac;ctx.globalAlpha=0.55+0.35*Math.sin(tt*6);ctx.strokeRect(Math.round(e.x-e.r-1)+0.5,Math.round(e.y-e.r-1)+0.5,e.r*2+2,e.r*2+2);ctx.globalAlpha=1;if(e.shield>0){ctx.strokeStyle='#9fd0ff';ctx.beginPath();ctx.arc(e.x,e.y,e.r+3,0,6.283);ctx.stroke()}}
   let bx=Math.round(e.x-e.r),by=Math.round(e.y-e.r-5);
